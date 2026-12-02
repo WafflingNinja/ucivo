@@ -1,6 +1,23 @@
 {
- "last": "70ef5bb",
+ "last": "cb4884e6d2da69c30e3424c0c9ab4de8b5fd12cb",
  "days": [
+  {
+   "date": "2026-12-02",
+   "items": [
+    {
+     "path": "matika/geometrie-tisk.html",
+     "title": "obvod, obsah, objem (tisk)",
+     "subject": "Matika",
+     "kind": "new"
+    },
+    {
+     "path": "matika/geometrie.html",
+     "title": "obvod, obsah, objem",
+     "subject": "Matika",
+     "kind": "new"
+    }
+   ]
+  },
   {
    "date": "2026-11-08",
    "items": [
