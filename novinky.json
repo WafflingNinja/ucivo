@@ -1,6 +1,29 @@
 {
- "last": "9010e2ed057bcac8e0dd66052a5a3d49e930be1a",
+ "last": "f7db8d6855dbddd51b3be7da6e3060112bc1ff50",
  "days": [
+  {
+   "date": "2026-12-08",
+   "items": [
+    {
+     "path": "matika/objem-povrch-3d.html",
+     "title": "objem a povrch krychle a kvádru ve 3D",
+     "subject": "Matika",
+     "kind": "new"
+    },
+    {
+     "path": "matika/prevody-objemu-tisk.html",
+     "title": "převody objemu a slovní úlohy (tisk)",
+     "subject": "Matika",
+     "kind": "new"
+    },
+    {
+     "path": "matika/prevody-objemu.html",
+     "title": "převody jednotek objemu (m³, dm³, cm³, mm³, hl, l, dl, cl, ml)",
+     "subject": "Matika",
+     "kind": "new"
+    }
+   ]
+  },
   {
    "date": "2026-12-02",
    "items": [
