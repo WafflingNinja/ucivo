@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matika — převody objemu a slovní úlohy (tisk)</title>
+<style>
+  :root{--ink:#111;--ink2:#555;--line:#bbb;--accent:#1f4fb3;--soft:#eef2fb;
+    --s:#1f4fb3;--f:#e8eefb;--t:#111;--d:#666;--c1:#dbe6fa;--c2:#fbe3cf;--c3:#d9f0dc}
+  @page{size:A4;margin:11mm 12mm}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;color:var(--ink)}
+  body{font:10pt/1.35 "Segoe UI",Roboto,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet{width:186mm;height:274mm;margin:0 auto;display:flex;flex-direction:column;gap:3mm;overflow:hidden}
+  .sheet+.sheet{break-before:page}
+  @media screen{
+    body{background:#ddd;padding:16px 0}
+    .sheet{background:#fff;padding:11mm 12mm;width:210mm;height:297mm;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+    .hint{max-width:210mm;margin:0 auto 12px;font-size:14px}
+  }
+  @media screen and (max-width:820px){.sheet{zoom:.45}}
+  @media print{.hint{display:none}}
+  header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:1.5mm}
+  h1{margin:0;font-size:18pt;letter-spacing:-.3px} h1 span{color:var(--accent)}
+  .meta{font-size:8.5pt;color:var(--ink2)}
+  h2{margin:0 0 1mm;font-size:10.5pt;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+  .box{border:1px solid var(--line);border-radius:3mm;padding:2.2mm 3mm}
+  .box.hi{border:1.6px solid var(--accent);background:var(--soft)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+  .fm{font-size:12.5pt;font-weight:800;line-height:1.5}
+  .fm small{font-size:8.5pt;font-weight:400;color:var(--ink2)}
+  .fm i{font-style:normal;color:var(--ink2);font-weight:600;font-size:9pt;display:inline-block;min-width:13mm}
+  .fm2{font-weight:700;white-space:nowrap}
+  ul,ol{margin:0;padding-left:4.5mm;font-size:10.5pt} li{margin:.6mm 0}
+  .k{color:var(--accent);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:10.5pt}
+  th,td{text-align:left;padding:.9mm 1.4mm;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:7.5pt;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+  tr:last-child td{border-bottom:0}
+  td.r{text-align:right;white-space:nowrap}
+  .note{font-size:9.5pt;color:var(--ink2);margin-top:1mm}
+  .ex{list-style:none;padding:0;font-size:12pt}
+  .ex li{margin:0;padding:1.6mm 0;border-bottom:1px dotted var(--line);white-space:nowrap}
+  .ex .v{font-weight:700}
+  .ex.d li{padding:2.4mm 0}
+  .blank{display:inline-block;min-width:24mm;border-bottom:1px solid var(--ink);height:4.5mm;vertical-align:bottom}
+  .blank.s{min-width:14mm}
+  .blank.w{min-width:110mm}
+  .task{font-size:10.5pt}
+  .task .space{height:19mm}
+  .task .odp{margin-top:1mm}
+  .grow{flex:1}
+  footer{margin-top:auto;font-size:8pt;color:var(--ink2);border-top:1px solid var(--line);padding-top:1.3mm;display:flex;justify-content:space-between;gap:4mm}
+.fig{overflow:visible;display:block;width:100%;height:auto;margin:1mm auto;max-height:44mm}
+.fig text{fill:var(--t);font:700 13px system-ui,"Segoe UI",Arial,sans-serif}
+.fig text.d{fill:var(--d);font-weight:400;font-size:12px}
+.fig text.big{font-size:16px}
+.fig text.num{fill:var(--t);font-size:12px}
+.fig .f1{fill:var(--c1);stroke:var(--s);stroke-width:2.2;stroke-linejoin:round}
+.fig .f2{fill:var(--c2);stroke:var(--s);stroke-width:2.2;stroke-linejoin:round}
+.fig .f3{fill:var(--c3);stroke:var(--s);stroke-width:2.2;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<p class="hint">Verze na tisk: <b>Ctrl + P</b> → A4, okraje „výchozí", měřítko 100 %. Vyjde přesně 5 stran. Listy 1 a 2 jsou tahák, 3 a 4 cvičení, 5 řešení.</p>
+
+<div class="sheet">
+  <header><h1>Matika — <span>převody jednotek objemu</span></h1><div class="meta">list 1 z 5 · tahák</div></header>
+  <div class="box hi"><h2>Dvě řady jednotek</h2>
+    <div class="g2">
+      <div><b>Krychlové</b> (každý krok × nebo : <span class="k">1 000</span>)
+        <table><tbody>
+          <tr><td>1 m³</td><td>=</td><td><b>1 000</b> dm³</td></tr>
+          <tr><td>1 dm³</td><td>=</td><td><b>1 000</b> cm³</td></tr>
+          <tr><td>1 cm³</td><td>=</td><td><b>1 000</b> mm³</td></tr>
+        </tbody></table></div>
+      <div><b>Litrové</b> (krok <span class="k">10</span>, u hl krok <span class="k">100</span>)
+        <table><tbody>
+          <tr><td>1 hl</td><td>=</td><td><b>100</b> l</td></tr>
+          <tr><td>1 l</td><td>=</td><td><b>10</b> dl</td></tr>
+          <tr><td>1 dl</td><td>=</td><td><b>10</b> cl</td></tr>
+          <tr><td>1 cl</td><td>=</td><td><b>10</b> ml</td></tr>
+        </tbody></table></div>
+    </div>
+    <div class="note">Vlevo je vždy větší jednotka, vpravo menší.</div></div>
+  <div class="box"><h2>Most mezi řadami</h2>
+    <div class="fm">1 l = 1 dm³ &nbsp; 1 ml = 1 cm³</div>
+    <div class="note">Z toho: 1 m³ = 1 000 l = 10 hl. Přes tenhle most převedeš cokoliv z jedné řady do druhé.</div></div>
+  <div class="g2">
+    <div class="box"><h2>Pravidlo</h2>
+      <table><tbody>
+        <tr><td><b>Na menší</b> jednotku</td><td>číslo <b>roste</b></td><td><span class="k">násobím</span>, čárka doprava</td></tr>
+        <tr><td><b>Na větší</b> jednotku</td><td>číslo <b>klesá</b></td><td><span class="k">dělím</span>, čárka doleva</td></tr>
+      </tbody></table>
+      <div class="note">Kolik míst: krychlové krok = <b>3 místa</b>, litrové krok = <b>1 místo</b>, l a hl = <b>2 místa</b>.</div></div>
+    <div class="box"><h2>Postup ve 3 krocích</h2>
+      <ol><li>Napiš obě jednotky (z čeho, na co).</li>
+        <li>Je cíl <b>větší</b>, nebo <b>menší</b>?</li>
+        <li>Spočítej kroky a posuň čárku.</li></ol></div>
+  </div>
+  <div class="box"><h2>Tři příklady</h2>
+    <table><tbody>
+      <tr><td class="fm2">1,4 m³ = ? dm³</td><td>cíl je menší → násobím, 1 krok po 1 000, čárka o 3 místa doprava</td><td class="r"><b>1 400 dm³</b></td></tr>
+      <tr><td class="fm2">187 ml = ? l</td><td>cíl je větší → dělím, 3 kroky po 10 (ml → cl → dl → l), čárka o 3 místa doleva</td><td class="r"><b>0,187 l</b></td></tr>
+      <tr><td class="fm2">3,4 m³ = ? hl</td><td>přes most: 3,4 m³ = 3 400 dm³ = 3 400 l, pak : 100</td><td class="r"><b>34 hl</b></td></tr>
+    </tbody></table></div>
+  <div class="box"><h2>Kde se chybuje</h2>
+    <table><thead><tr><th>chyba</th><th>správně</th><th>proč</th></tr></thead><tbody>
+      <tr><td>3,5 hl = 35 l</td><td><b>350 l</b></td><td>1 hl = <b>100</b> l, ne 10 l</td></tr>
+      <tr><td>42 cm³ = 0,42 l</td><td><b>0,042 l</b></td><td>1 l = <b>1 000</b> cm³, ne 100</td></tr>
+      <tr><td>360 dm³ = 3,6 m³</td><td><b>0,36 m³</b></td><td>1 m³ = <b>1 000</b> dm³, čárka o 3 místa</td></tr>
+      <tr><td>25 ml = 2,5 dl</td><td><b>0,25 dl</b></td><td>1 dl = <b>100</b> ml (2 kroky po 10)</td></tr>
+    </tbody></table>
+    <div class="note">Před výsledkem si řekni: <b>mělo číslo vyjít větší, nebo menší?</b> Tak poznáš špatný směr.</div></div>
+  <footer><span>TikTok @waffleninja7 · Telegram @TheWaffleNinja · IG angel_dust.mp4</span><span>1 / 5</span></footer>
+</div>
+
+<div class="sheet">
+  <header><h1>Matika — <span>objem a povrch, slovní úlohy</span></h1><div class="meta">list 2 z 5 · tahák</div></header>
+  <div class="g2">
+    <div class="box hi"><h2>Objem — co je uvnitř</h2>
+      <ul><li>voda, písek, vzduch</li><li>slova: <b>vejde se</b>, <b>kolik litrů</b>, naplnit</li><li>jednotky: <span class="k">cm³, dm³, m³, l</span></li></ul></div>
+    <div class="box hi"><h2>Povrch — co je zvenku</h2>
+      <ul><li>barva, tapeta, plech, papír</li><li>slova: <b>natřít</b>, <b>polepit</b>, obalit</li><li>jednotky: <span class="k">cm², dm², m²</span></li></ul></div>
+  </div>
+  <div class="g2">
+    <div class="box"><h2>Vzorce</h2>
+      <div class="fm"><i>kvádr</i> V = a · b · c<br><i></i>S = 2 · (a·b + a·c + b·c)<br><i>krychle</i> V = a · a · a<br><i></i>S = 6 · a · a</div>
+      <div class="note">Kvádr má 3 dvojice stejných stěn. Každou dvojici dostaneš vynásobením dvou čísel.</div></div>
+    <div class="box"><svg class="fig" viewBox="0 0 330 190" role="img" aria-label="Kvádr s rozměry délka 3 dm, hloubka 2 dm, výška 1 dm; tři dvojice stěn mají tři barvy">
+<polygon class="f1" points="50,60 200,60 200,120 50,120"/>
+<polygon class="f2" points="50,60 120,15 270,15 200,60"/>
+<polygon class="f3" points="200,60 270,15 270,75 200,120"/>
+<text x="125.0" y="142" text-anchor="middle">délka 3 dm</text>
+<text x="42" y="95.0" text-anchor="end">výška 1 dm</text>
+<text x="278" y="53.5" text-anchor="start" class="d">hloubka</text>
+<text x="278" y="69.5" text-anchor="start" class="d">2 dm</text>
+<text x="125.0" y="95.0" text-anchor="middle" class="big">3 · 1</text>
+<text x="160.0" y="42.5" text-anchor="middle" class="big">3 · 2</text>
+<text x="235.0" y="72.5" text-anchor="middle" class="num">2·1</text>
+</svg>
+      <div class="note">3 · 2 = 6, 3 · 1 = 3, 2 · 1 = 2. Součet 11, dvakrát: <b>S = 22 dm²</b>. Objem: V = 3 · 2 · 1 = <b>6 dm³</b> = 6 l.</div></div>
+  </div>
+  <div class="g2">
+    <div class="box"><h2>Postup na slovní úlohu</h2>
+      <ol><li>Vypiš rozměry. Převeď je na <b>stejnou jednotku</b>.</li>
+        <li>Poznej <b>objem</b>, nebo <b>povrch</b> podle slova.</li>
+        <li>Dosaď do vzorce a spočítej.</li>
+        <li>Převeď na jednotku z otázky. Napiš odpověď větou.</li></ol></div>
+    <div class="box"><h2>Stěny pokoje</h2>
+      <ul><li>Tapety jen na <b>4 stěny</b>, bez podlahy a stropu.</li>
+        <li>S = obvod podlahy · výška</li>
+        <li>S = 2 · (a + b) · v</li></ul>
+      <div class="note">Rozměr pokoje „5 m a 3 m" je podlaha. Výška je zvlášť.</div></div>
+  </div>
+  <div class="box"><h2>Tři příklady</h2>
+    <table><tbody>
+      <tr><td><b>Akvárium</b> 50 cm, 30 cm, 40 cm. Kolik litrů vody se vejde?</td>
+        <td>objem: V = 50 · 30 · 40 = 60 000 cm³ → : 1 000</td><td class="r"><b>60 l</b></td></tr>
+      <tr><td><b>Pokoj</b> 5 m × 3 m, výška 2,4 m. Kolik m² tapet na stěny?</td>
+        <td>povrch: obvod 2 · (5 + 3) = 16 m, pak 16 · 2,4</td><td class="r"><b>38,4 m²</b></td></tr>
+      <tr><td><b>Víc barvy:</b> kvádr 1 × 2 × 4 dm, nebo krychle s hranou 2 dm?</td>
+        <td>kvádr 2 · (2 + 4 + 8) = 28 dm², krychle 6 · 4 = 24 dm²</td><td class="r"><b>kvádr</b></td></tr>
+    </tbody></table></div>
+  <div class="box"><h2>Hmotnost z objemu</h2>
+    <div class="fm">m = ρ · V <small>(hustota · objem)</small></div>
+    <div class="note">Hustota v g/cm³ → objem musí být v <b>cm³</b>. Dřevěná krychle, hrana 2 dm, ρ = 0,6 g/cm³: V = 2 · 2 · 2 = 8 dm³ = 8 000 cm³, m = 0,6 · 8 000 = 4 800 g = <b>4,8 kg</b>.</div></div>
+  <footer><span>TikTok @waffleninja7 · Telegram @TheWaffleNinja · IG angel_dust.mp4</span><span>2 / 5</span></footer>
+</div>
+
+<div class="sheet">
+  <header><h1>Matika — <span>cvičení: převody</span></h1><div class="meta">list 3 z 5 · piš do čar</div></header>
+  <div class="note">Piš do čar. Když nevíš, podívej se na list 1. Nejdřív řekni, jestli má číslo vyjít <b>větší</b>, nebo <b>menší</b>.</div>
+  <div class="g2">
+    <div class="box"><h2>A. Krychlové jednotky</h2><ol class="ex"><li><span class="v">2,5</span> m³ = <span class="blank"></span> dm³</li><li><span class="v">4 700</span> mm³ = <span class="blank"></span> cm³</li><li><span class="v">0,008</span> dm³ = <span class="blank"></span> cm³</li><li><span class="v">0,03</span> cm³ = <span class="blank"></span> mm³</li><li><span class="v">350</span> dm³ = <span class="blank"></span> m³</li><li><span class="v">0,0009</span> m³ = <span class="blank"></span> cm³</li></ol></div>
+    <div class="box"><h2>B. Litrové jednotky</h2><ol class="ex"><li><span class="v">45</span> l = <span class="blank"></span> hl</li><li><span class="v">260</span> ml = <span class="blank"></span> l</li><li><span class="v">0,7</span> dl = <span class="blank"></span> cl</li><li><span class="v">300</span> ml = <span class="blank"></span> dl</li><li><span class="v">470</span> cl = <span class="blank"></span> l</li><li><span class="v">0,06</span> hl = <span class="blank"></span> l</li></ol></div>
+  </div>
+  <div class="box"><h2>C. Přes most (l = dm³, ml = cm³)</h2><ol class="ex"><li><span class="v">0,12</span> dm³ = <span class="blank"></span> l</li><li><span class="v">450</span> ml = <span class="blank"></span> cm³</li><li><span class="v">0,6</span> m³ = <span class="blank"></span> l</li><li><span class="v">52</span> hl = <span class="blank"></span> m³</li><li><span class="v">3,4</span> m³ = <span class="blank"></span> hl</li><li><span class="v">2 500</span> dm³ = <span class="blank"></span> hl</li></ol></div>
+  <div class="box"><h2>D. Doplň jednotku</h2>
+    <div class="note">Někdy sedí dvě jednotky, protože 1 l = 1 dm³ a 1 ml = 1 cm³. Stačí napsat jednu.</div>
+    <ol class="ex d"><li><span class="v">0,72</span> hl = <span class="v">72</span> <span class="blank s"></span></li><li><span class="v">3,2</span> dl = <span class="v">320</span> <span class="blank s"></span></li><li><span class="v">5,6</span> m³ = <span class="v">5 600</span> <span class="blank s"></span></li><li><span class="v">0,9</span> l = <span class="v">90</span> <span class="blank s"></span></li><li><span class="v">0,25</span> hl = <span class="v">2 500</span> <span class="blank s"></span></li><li><span class="v">7 000</span> mm³ = <span class="v">7</span> <span class="blank s"></span></li></ol></div>
+  <div class="grow"></div>
+  <footer><span>TikTok @waffleninja7 · Telegram @TheWaffleNinja · IG angel_dust.mp4</span><span>3 / 5</span></footer>
+</div>
+
+<div class="sheet">
+  <header><h1>Matika — <span>cvičení: slovní úlohy</span></h1><div class="meta">list 4 z 5 · piš pod zadání</div></header>
+  <div class="note">Postup: <b>1</b> rozměry na stejnou jednotku · <b>2</b> objem, nebo povrch? · <b>3</b> dosadit · <b>4</b> převést a odpovědět větou.</div>
+  <div class="box task"><b class="k">1.</b> Kolik litrů vody se vejde do akvária o rozměrech 80 cm, 40 cm a 50 cm?<div class="space"></div><div class="odp">Odpověď: <span class="blank w"></span></div></div>
+  <div class="box task"><b class="k">2.</b> Kolik m² tapet potřebuješ na polepení stěn pokoje o rozměrech 6 m a 4 m, jestliže je výška místnosti 2,5 m?<div class="space"></div><div class="odp">Odpověď: <span class="blank w"></span></div></div>
+  <div class="box task"><b class="k">3.</b> Na kterou krabici potřebuješ víc barvy: na kvádr o rozměrech 2 dm, 3 dm a 5 dm, nebo na krychli s hranou 4 dm?<div class="space"></div><div class="odp">Odpověď: <span class="blank w"></span></div></div>
+  <div class="box task"><b class="k">4.</b> Nádrž má rozměry 4 m, 3 m a 2 m. Přítokem teče 6 litrů za sekundu. Za jak dlouho se nádrž naplní? Výsledek napiš v sekundách a v hodinách a minutách.<div class="space"></div><div class="odp">Odpověď: <span class="blank w"></span></div></div>
+  <div class="box task"><b class="k">5.</b> Jaká je hmotnost dřevěného kvádru o rozměrech 20 cm, 10 cm a 5 cm, je-li hustota dřeva 0,7 g/cm³?<div class="space"></div><div class="odp">Odpověď: <span class="blank w"></span></div></div>
+  <footer><span>TikTok @waffleninja7 · Telegram @TheWaffleNinja · IG angel_dust.mp4</span><span>4 / 5</span></footer>
+</div>
+
+<div class="sheet">
+  <header><h1>Matika — <span>řešení</span></h1><div class="meta">list 5 z 5 · až nakonec</div></header>
+  <div class="note">Nejdřív piš sám. Teprve potom kontroluj.</div>
+  <div class="g2">
+    <div class="box"><h2>A</h2><ol class="ex"><li><span class="v">2,5</span> m³ = <b>2 500</b> dm³</li><li><span class="v">4 700</span> mm³ = <b>4,7</b> cm³</li><li><span class="v">0,008</span> dm³ = <b>8</b> cm³</li><li><span class="v">0,03</span> cm³ = <b>30</b> mm³</li><li><span class="v">350</span> dm³ = <b>0,35</b> m³</li><li><span class="v">0,0009</span> m³ = <b>900</b> cm³</li></ol></div>
+    <div class="box"><h2>B</h2><ol class="ex"><li><span class="v">45</span> l = <b>0,45</b> hl</li><li><span class="v">260</span> ml = <b>0,26</b> l</li><li><span class="v">0,7</span> dl = <b>7</b> cl</li><li><span class="v">300</span> ml = <b>3</b> dl</li><li><span class="v">470</span> cl = <b>4,7</b> l</li><li><span class="v">0,06</span> hl = <b>6</b> l</li></ol></div>
+    <div class="box"><h2>C</h2><ol class="ex"><li><span class="v">0,12</span> dm³ = <b>0,12</b> l</li><li><span class="v">450</span> ml = <b>450</b> cm³</li><li><span class="v">0,6</span> m³ = <b>600</b> l</li><li><span class="v">52</span> hl = <b>5,2</b> m³</li><li><span class="v">3,4</span> m³ = <b>34</b> hl</li><li><span class="v">2 500</span> dm³ = <b>25</b> hl</li></ol></div>
+    <div class="box"><h2>D</h2><ol class="ex"><li><span class="v">0,72</span> hl = <span class="v">72</span> <b>l nebo dm³</b></li><li><span class="v">3,2</span> dl = <span class="v">320</span> <b>ml nebo cm³</b></li><li><span class="v">5,6</span> m³ = <span class="v">5 600</span> <b>l nebo dm³</b></li><li><span class="v">0,9</span> l = <span class="v">90</span> <b>cl</b></li><li><span class="v">0,25</span> hl = <span class="v">2 500</span> <b>cl</b></li><li><span class="v">7 000</span> mm³ = <span class="v">7</span> <b>cm³ nebo ml</b></li></ol></div>
+  </div>
+  <div class="box"><h2>Slovní úlohy</h2>
+    <table><tbody>
+      <tr><td><b>1</b></td><td>objem: 80 · 40 · 50 = 160 000 cm³ = 160 dm³</td><td class="r"><b>160 l</b></td></tr>
+      <tr><td><b>2</b></td><td>povrch stěn: obvod 2 · (6 + 4) = 20 m, 20 · 2,5</td><td class="r"><b>50 m²</b></td></tr>
+      <tr><td><b>3</b></td><td>kvádr: 2 · (2·3 + 2·5 + 3·5) = 2 · 31 = 62 dm²<br>krychle: 6 · 4 · 4 = 96 dm² → víc barvy na <b>krychli</b></td><td class="r"><b>krychle</b></td></tr>
+      <tr><td><b>4</b></td><td>V = 4 · 3 · 2 = 24 m³ = 24 000 l; 24 000 : 6 = 4 000 s; 4 000 s = 66 min 40 s</td><td class="r"><b>4 000 s = 1 h 6 min 40 s</b></td></tr>
+      <tr><td><b>5</b></td><td>V = 20 · 10 · 5 = 1 000 cm³; m = 0,7 · 1 000</td><td class="r"><b>700 g</b></td></tr>
+    </tbody></table></div>
+  <div class="grow"></div>
+  <footer><span>TikTok @waffleninja7 · Telegram @TheWaffleNinja · IG angel_dust.mp4</span><span>5 / 5</span></footer>
+</div>
+</body>
+</html>
