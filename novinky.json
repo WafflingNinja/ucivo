@@ -1,5 +1,5 @@
 {
- "last": "898bd26613f00f0b05540388091b33e9ab440b5a",
+ "last": "d509ef7180b199a082450acb18bc31a4f03653bc",
  "days": [
   {
    "date": "2026-12-13",
@@ -175,6 +175,12 @@
     {
      "path": "dejepis/francouzska-revoluce.html",
      "title": "Velká francouzská revoluce (příčiny, začátek, Robespierre)",
+     "subject": "Dějepis",
+     "kind": "new"
+    },
+    {
+     "path": "dejepis/test-revoluce-napoleon.html",
+     "title": "Test: Velká francouzská revoluce a Napoleon",
      "subject": "Dějepis",
      "kind": "new"
     }
