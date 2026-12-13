@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chemie — značky a názvy prvků</title>
+<style>
+  :root{
+    --bg:#10141c; --panel:#1a2130; --panel2:#222b3d; --line:#2a3548;
+    --text:#eef2f7; --dim:#93a0b5; --accent:#2dd4bf; --accent2:#0d9488;
+    --ok:#a3e635; --bad:#fb7185; --warn:#f5c14a;
+    --radius:14px; --tap:48px; --navh:62px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);overflow-wrap:break-word;
+    font:16px/1.6 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    padding:0 16px calc(var(--navh) + 26px + env(safe-area-inset-bottom));}
+  @media(min-width:760px){body{padding-bottom:60px}}
+  .wrap{max-width:820px;margin:0 auto}
+
+  header{padding:16px 0 4px}
+  h1{font-size:clamp(20px,5.2vw,28px);margin:0;letter-spacing:-.3px;line-height:1.15}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--dim);margin:6px 0 0;font-size:13px}
+  .byline{margin:2px 0 10px;font-size:13px;color:var(--dim)}
+  .byline b{color:var(--text)}
+
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(3,1fr);
+    background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{min-height:var(--navh);border:0;background:transparent;color:var(--dim);font:inherit;
+    font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;cursor:pointer;padding:6px 2px}
+  nav .ic{font-size:19px;line-height:1}
+  nav button.on{color:var(--accent)}
+  nav .bd{font-size:10px;min-height:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+  nav button.on .bd{color:var(--accent)}
+  @media(min-width:760px){
+    nav{position:sticky;top:0;bottom:auto;display:flex;gap:8px;background:var(--bg);
+      border-top:0;border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:8px}
+    nav button{min-height:46px;flex-direction:row;gap:8px;font-size:15px;padding:0 16px;
+      border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+    nav button.on{background:#0b2e33;border-color:var(--accent)}
+    nav .bd{font-size:12px}
+  }
+  main{padding-top:14px}
+  section{display:none} section.on{display:block}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;margin-bottom:14px}
+  @media(max-width:520px){.card{padding:16px 14px}}
+  .card h2{margin:0 0 12px;font-size:18px;color:var(--accent)}
+  .card h3{margin:16px 0 6px;font-size:15px;color:#fff}
+  p{margin:8px 0}
+  ul{margin:6px 0;padding-left:20px} li{margin:5px 0}
+  .key{color:var(--accent);font-weight:600}
+  .note{font-size:13px;color:var(--dim);border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+  .tag{font-size:12px;color:var(--dim)}
+
+  details.mini{background:#0b2e33;border:1px solid var(--accent);border-radius:var(--radius);
+    margin-bottom:14px;padding:0;overflow:hidden}
+  details.mini>summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;
+    gap:8px;padding:12px 18px;font-size:17px;font-weight:600}
+  details.mini>summary::-webkit-details-marker{display:none}
+  details.mini>summary::after{content:"rozbalit";margin-left:auto;font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--accent)}
+  details.mini[open]>summary::after{content:"sbalit"}
+  details.mini ol{margin:0;padding:0 18px 18px 38px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+  thead th{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+  tbody tr:last-child td{border-bottom:none}
+  td b{color:var(--accent)}
+  table.wrapcell td,table.wrapcell th{white-space:normal}
+  .num{width:26px;color:var(--dim);font-variant-numeric:tabular-nums}
+
+  ol.steps{margin:6px 0;padding-left:22px}
+  ol.steps li{margin:12px 0}
+
+  /* schéma souvětí */
+  .sch{display:flex;align-items:center;justify-content:center;margin:12px 0 6px;
+    padding:2px 0;overflow-x:auto}
+  .sb{flex:none;min-height:52px;min-width:96px;max-width:190px;padding:8px 10px;border:2px solid var(--accent);
+    border-radius:10px;background:#0b2e33;display:flex;flex-direction:column;justify-content:center;
+    text-align:center;font-size:13.5px;font-weight:700;line-height:1.25}
+  .sb small{display:block;font-weight:400;color:var(--dim);font-size:11px;margin-top:3px}
+  .sb.vv{border-color:var(--warn);background:#2a2412}
+  .lk{position:relative;flex:1 1 70px;min-width:64px;height:52px}
+  .lk::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--dim);opacity:.55}
+  .lk i{position:absolute;left:50%;top:1px;transform:translateX(-50%);font-style:normal;font-size:10.5px;
+    color:var(--dim);background:var(--panel);padding:0 4px;white-space:nowrap}
+  .sch.v{flex-direction:column}
+  .sch.v .lk{width:100%;flex:none;height:40px;min-width:0}
+  .sch.v .lk::after{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .sch.v .lk i{left:calc(50% + 6px);top:50%;transform:translateY(-50%)}
+  .cap{font-size:12.5px;color:var(--dim);margin:0 0 14px;text-align:center}
+
+  .fcbar{display:flex;gap:14px;margin-bottom:10px;color:var(--dim);font-size:13.5px;flex-wrap:wrap}
+  .fc{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+    min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:26px;cursor:pointer;font-size:19px;user-select:none}
+  .fc small{display:block;color:var(--dim);font-size:12px;margin-top:14px}
+  .fc.back{background:#0b2e33;border-color:var(--accent2);font-size:17px}
+
+  .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  button.btn{background:var(--accent);color:#05231a;border:0;min-height:var(--tap);padding:10px 20px;
+    border-radius:11px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  button.btn.big{flex:1 1 44%}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button.small{min-height:40px;padding:6px 13px;font-size:13.5px}
+
+  .bar{height:7px;background:var(--panel2);border-radius:999px;overflow:hidden;margin-bottom:8px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0}
+  .dots{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+  .dots span{width:9px;height:9px;border-radius:50%;background:var(--panel2);border:1px solid var(--line)}
+  .dots span.d-ok{background:var(--ok);border-color:var(--ok)}
+  .dots span.d-bad{background:var(--bad);border-color:var(--bad)}
+  .dots span.d-now{background:var(--accent);border-color:var(--accent)}
+  .qn{color:var(--dim);font-size:13px;margin-bottom:6px}
+  .qt{font-size:18px;margin-bottom:14px;line-height:1.45}
+  .qt.sent{font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;
+    padding:12px 14px}
+  .qt b{color:var(--accent)}
+  .opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);
+    color:var(--text);min-height:var(--tap);padding:12px 14px;border-radius:11px;margin-bottom:8px;
+    cursor:pointer;font:inherit;font-size:16px}
+  .opt:hover{border-color:var(--accent)}
+  .opt.sel{border-color:var(--accent);background:#0b2e33}
+  .opt.ok{border-color:var(--ok);background:#13301f}
+  .opt.bad{border-color:var(--bad);background:#31161a}
+  .fb{margin-top:14px;padding:12px 14px;border-radius:11px;font-size:15px}
+  .fb.ok{background:#13301f;border:1px solid var(--ok)}
+  .fb.bad{background:#31161a;border:1px solid var(--bad)}
+  .fb>b:first-child{display:block;margin-bottom:4px}
+  .score{font-size:40px;font-weight:700;color:var(--accent);margin:8px 0}
+  .wrongs li{margin:10px 0}
+  .saved{font-size:12px;color:var(--dim);margin-top:14px}
+
+  details.help{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 0 4px;overflow:hidden}
+  details.help>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;
+    padding:10px 15px;font-size:15px;font-weight:600}
+  details.help>summary::-webkit-details-marker{display:none}
+  details.help>summary::after{content:"+";margin-left:auto;color:var(--accent);font-size:19px}
+  details.help[open]>summary::after{content:"–"}
+  details.help ol,details.help ul{margin:0;padding:0 15px 4px 36px;font-size:14.5px}
+  details.help p{margin:4px 15px 14px;font-size:14.5px;color:var(--dim)}
+
+  .tipbar{position:fixed;left:0;right:0;z-index:70;background:var(--panel);
+    border-top:1px solid var(--accent);padding:11px 16px;
+    bottom:0;padding-bottom:calc(11px + env(safe-area-inset-bottom, 0px))}
+  .tipbar-in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .tipbar-txt{flex:1;min-width:170px;font-size:13.5px;color:var(--dim);line-height:1.45}
+  .tipbar-txt b{color:var(--text)}
+  .tipbar-btns{display:flex;gap:8px;flex:none}
+  .tipbar{transition:opacity 3s linear}
+  .tipbar.bye{opacity:0;pointer-events:none}
+  .tipbar-bye{flex:1;text-align:center;font-size:16px;padding:6px 0}
+  .tipbar [hidden]{display:none!important}
+  @media (prefers-reduced-motion: reduce){ .tipbar{transition:none} }
+
+  section.faq{display:block;margin-top:26px}
+  .faq h2{font-size:17px;margin:0 0 10px;color:var(--accent)}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+  .faq summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;
+    padding:11px 15px;font-size:15px;font-weight:600;color:var(--text)}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";margin-left:auto;color:var(--accent);font-size:19px;line-height:1}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq .fa{padding:0 15px 15px;font-size:14.5px;color:var(--dim);line-height:1.6}
+  .faq .fa b{color:var(--text)}
+
+  section.tip{display:flex;align-items:center;gap:15px;margin-top:26px;padding:15px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+  .tip img{flex:none;width:108px;height:108px;background:#fff;border-radius:8px;padding:4px}
+  .tip b{display:block;font-size:15px;margin-bottom:4px}
+  .tip p{font-size:13.5px;color:var(--dim);margin:0 0 6px}
+  .tip .acc{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;
+    -webkit-user-select:all;user-select:all}
+  @media(max-width:439px){section.tip{gap:12px;padding:13px}.tip img{width:94px;height:94px}}
+
+  @media (prefers-reduced-motion: no-preference){.bar i{transition:width .2s linear}}
+
+  .author{margin:26px 0 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  section.author{display:block}
+  .author h2{margin:0 0 8px;font-size:17px;color:var(--accent)}
+  .author p{margin:0 0 12px;font-size:14.5px;line-height:1.6;color:var(--dim)}
+  .author .links{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+  .author .links a{display:flex;align-items:center;gap:7px;min-height:48px;padding:0 14px;
+    border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--dim);
+    text-decoration:none;font-size:14px}
+  .author .links b{color:var(--text);font-weight:800;word-break:break-all}
+
+  .numrow{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+  input.ans{flex:1;min-width:0;min-height:var(--tap);padding:10px 14px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font:inherit;font-size:17px}
+  input.ans:focus{outline:2px solid var(--accent);outline-offset:1px}
+  input.ans.ok{border-color:var(--ok)} input.ans.bad{border-color:var(--bad)}
+  .unit{color:var(--dim);font-size:15px;white-space:nowrap}
+  .sym{font-size:26px;font-weight:800;color:var(--accent);letter-spacing:.5px}
+  table.el td,table.el th{white-space:normal}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+  .grid3 div{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:8px 12px;display:flex;gap:10px;align-items:baseline}
+  .grid3 b{font-size:22px;color:var(--accent);min-width:34px}
+  .grid3 span{font-size:15px}
+  .eq{font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 14px;margin:8px 0;line-height:1.7}
+  .tl{list-style:none;margin:8px 0;padding:0;border-left:3px solid var(--accent2)}
+  .tl li{margin:0;padding:8px 0 8px 14px;display:flex;gap:12px;align-items:baseline}
+  .tl .yr{flex:none;min-width:58px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+  .eight{counter-reset:e;list-style:none;margin:8px 0;padding:0}
+  .eight li{counter-increment:e;position:relative;padding:10px 12px 10px 46px;margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:11px}
+  .eight li::before{content:counter(e);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--btn,#111);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+  :root{--btn:#05231a}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Chemie — <span>značky a názvy prvků</span></h1>
+    <p class="byline"><a href="#autor">sítě dole</a></p>
+    <p class="sub">36 prvků · značka ↔ název · psaní odpovědí · postup se ukládá</p>
+  </header>
+
+  <nav id="tabs">
+    <button data-t="uc"><span class="ic">📖</span><span>Tahák</span><span class="bd"></span></button>
+    <button data-t="fc"><span class="ic">🃏</span><span>Kartičky</span><span class="bd" id="bd-fc"></span></button>
+    <button data-t="qz"><span class="ic">✅</span><span>Kvíz</span><span class="bd" id="bd-qz"></span></button>
+  </nav>
+
+  <main>
+
+  <!-- ==================== TAHÁK ==================== -->
+  <section id="uc">
+    <details class="mini" id="mini">
+      <summary>Minimum — jak se to učit</summary>
+      <ol>
+        <li>Značka: <span class="key">1. písmeno velké, 2. malé</span> (Na, Ca, Cl).</li>
+        <li>Pět značek z latiny: <span class="key">Na, K, Ag, Au, Hg</span>.</li>
+        <li>Nejdřív se uč po skupinách: <span class="key">plyny → kapaliny → pevné látky</span>.</li>
+        <li>Kartičky: značka → název. Kvíz: oba směry, píšeš.</li>
+      </ol>
+    </details>
+
+
+    <div class="card">
+      <h2>Plyny (11)</h2>
+      <div class="grid3"><div><b>H</b><span>Vodík</span></div><div><b>He</b><span>Helium</span></div><div><b>N</b><span>Dusík</span></div><div><b>O</b><span>Kyslík</span></div><div><b>F</b><span>Fluor</span></div><div><b>Ne</b><span>Neon</span></div><div><b>Cl</b><span>Chlor</span></div><div><b>Ar</b><span>Argon</span></div><div><b>Kr</b><span>Krypton</span></div><div><b>Xe</b><span>Xenon</span></div><div><b>Rn</b><span>Radon</span></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Kapaliny (2)</h2>
+      <div class="grid3"><div><b>Br</b><span>Brom</span></div><div><b>Hg</b><span>Rtuť</span></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Pevné látky (23)</h2>
+      <div class="grid3"><div><b>Li</b><span>Lithium</span></div><div><b>Be</b><span>Beryllium</span></div><div><b>B</b><span>Bor</span></div><div><b>C</b><span>Uhlík</span></div><div><b>Na</b><span>Sodík</span></div><div><b>Mg</b><span>Hořčík</span></div><div><b>Al</b><span>Hliník</span></div><div><b>Si</b><span>Křemík</span></div><div><b>P</b><span>Fosfor</span></div><div><b>S</b><span>Síra</span></div><div><b>K</b><span>Draslík</span></div><div><b>Ca</b><span>Vápník</span></div><div><b>Rb</b><span>Rubidium</span></div><div><b>Sr</b><span>Stroncium</span></div><div><b>Ag</b><span>Stříbro</span></div><div><b>I</b><span>Jod</span></div><div><b>Cs</b><span>Cesium</span></div><div><b>Ba</b><span>Baryum</span></div><div><b>Pt</b><span>Platina</span></div><div><b>Au</b><span>Zlato</span></div><div><b>At</b><span>Astat</span></div><div><b>Fr</b><span>Francium</span></div><div><b>Ra</b><span>Radium</span></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Značka nesedí se jménem</h2>
+      <p>Pět značek pochází z latinských jmen:</p>
+      <div class="grid3">
+        <div><b>Na</b><span>sodík · <i>natrium</i></span></div>
+        <div><b>K</b><span>draslík · <i>kalium</i></span></div>
+        <div><b>Ag</b><span>stříbro · <i>argentum</i></span></div>
+        <div><b>Au</b><span>zlato · <i>aurum</i></span></div>
+        <div><b>Hg</b><span>rtuť · <i>hydrargyrum</i></span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pravidlo zápisu</h2>
+      <ul>
+        <li>První písmeno <span class="key">velké</span>, druhé <span class="key">malé</span>.</li>
+        <li><b>Co</b> je kobalt, <b>CO</b> je oxid uhelnatý. Proto na velikosti záleží.</li>
+        <li>V kvízu se u značek kontroluje velikost písmen.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Ověřeno — kde to bývá nepřesné</h2>
+      <ul>
+        <li><b>Více podob názvů.</b> Česká tabulka uvádí <i>jod, baryum, cesium, platina</i>. Starší nebo jiné zdroje píšou i <i>jód, barium, cézium, platin</i>. V kvízu se uznávají obě podoby.</li>
+        <li><b>Latinské názvy.</b> <i>Natrium</i> a <i>kalium</i> jsou odborné názvy pro sodík a draslík. V testu piš podobu, kterou používáš v tabulce.</li>
+        <li><b>Skupenství.</b> Rozdělení na plyny, kapaliny a pevné látky platí za běžné pokojové teploty.</li>
+      </ul>
+      <div class="note">Tento materiál obsahuje jen značky a jména. Další údaje o prvcích (číslo, hmotnost) sem schválně nepatří.</div>
+    </div>
+  </section>
+
+  <!-- ==================== KARTIČKY ==================== -->
+  <section id="fc">
+    <div class="fcbar"><span id="fcpos"></span><span id="fcknown"></span></div>
+    <div class="fc" id="fccard" tabindex="0" role="button"></div>
+    <div class="row">
+      <button class="btn big" id="fcyes">✓ Umím</button>
+      <button class="btn ghost big" id="fcno">✗ Ještě ne</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost small" id="fcprev">◂ Zpět</button>
+      <button class="btn ghost small" id="fcnext">Přeskočit ▸</button>
+      <button class="btn ghost small" id="fconly">Jen co neumím</button>
+      <button class="btn ghost small" id="fcreset">Vynulovat značky</button>
+    </div>
+    <p class="saved">Značky se ukládají. Zavři to kdykoli, vrátíš se na stejnou kartičku.</p>
+  </section>
+
+  <!-- ==================== KVÍZ ==================== -->
+  <section id="qz">
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="dots" id="dots"></div>
+    <div class="card" id="qbox"></div>
+    <details class="help">
+      <summary>Nápověda — psaní</summary>
+      <ul>
+        <li>Značka: první písmeno velké, druhé malé.</li>
+        <li>Názvy píšeš s diakritikou, ale kvíz ji toleruje.</li>
+        <li>Latinské názvy: Na natrium, K kalium.</li>
+      </ul>
+    </details>
+    <div class="row"><button class="btn ghost small" id="qreset">↺ Začít kvíz od začátku</button></div>
+    <p class="saved">Kvíz jede po kolech po 6 otázkách. Po každém kole je pauza a postup je uložený.</p>
+  </section>
+
+  </main>
+
+  <section class="author" id="autor">
+    <h2>Kdo to udělal</h2>
+    <p>Tenhle materiál jsem napsal a naprogramoval já, sám. Není to práce nikoho jiného. Když ho posíláš dál, nech ho celý i s tímhle blokem.</p>
+    <ul class="links"><li><a href="https://www.tiktok.com/@waffleninja7" target="_blank" rel="noopener noreferrer"><span>TikTok</span> <b>@waffleninja7</b></a></li><li><a href="https://t.me/TheWaffleNinja" target="_blank" rel="noopener noreferrer"><span>Telegram</span> <b>@TheWaffleNinja</b></a></li><li><a href="https://www.instagram.com/angel_dust.mp4/" target="_blank" rel="noopener noreferrer"><span>Instagram</span> <b>angel_dust.mp4</b></a></li></ul>
+  </section>
+
+  <section class="faq">
+    <h2>Časté otázky</h2>
+    <details>
+      <summary>Musím zaplatit, abych to mohl použít?</summary>
+      <div class="fa">Ne. Všechno je odemčené, nic se neschovává za platbu. QR kód dole je dobrovolný.</div>
+    </details>
+    <details>
+      $1Protože to zabralo čas, který jsi nemusel obětovat ty. Je tady <b>36 kartiček</b> a <b>77 otázek</b> na psaní s vysvětlením u každé. Když ti to ušetří hodinu, dvacka je slušný kurz.$2
+    </details>
+    <details>
+      <summary>Zaručuje mi to dobrou známku?</summary>
+      <div class="fa"><b>Ne.</b> Tohle nikdy tvrdit nebudu. Materiál je sestavený podle běžného učiva. Když se zeptáš na něco jiného, tady to nenajdeš. Není to oficiální materiál. Ber to jako pomůcku navíc, ne jako náhradu učení.</div>
+    </details>
+    <details>
+      $1Názvy a značky jsou porovnané s českou periodickou tabulkou a s českým chemickým názvoslovím. Kde se zápis liší (<i>jod/jód</i>, <i>baryum/barium</i>), je to v kartě <b>„Ověřeno“</b>. Když přesto chybu najdeš, napiš mi a opravím ji.$2
+    </details>
+    <details>
+      <summary>Můžu to poslat dál?</summary>
+      <div class="fa">Jo. Komukoliv. Je to jeden soubor, funguje i bez internetu.</div>
+    </details>
+    <details>
+      <summary>Kam ty peníze jdou?</summary>
+      <div class="fa">Na nástroje, kterými to dělám, a na čas, který v tom strávím. Za každý předmět je v QR kódu jiná zpráva, takže vím, co lidem reálně pomáhá, a podle toho dělám další.</div>
+    </details>
+  </section>
+
+  <section class="tip">
+    <img src="data:image/png;base64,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" alt="QR kód pro platbu 20 Kč na účet 300369512/0300" width="108" height="108">
+    <div>
+      <b>Kdyby chtěl někdo přihodit na kafe</b>
+      <p>Dělal jsem to hlavně pro sebe, tak si to klidně vezmi. Naskenuj QR bankovní aplikací — částka <b>20 Kč</b> se vyplní sama. Nemusí nikdo, funguje to všem stejně.</p>
+      <span class="acc">300369512 / 0300 · 20 Kč</span>
+    </div>
+  </section>
+
+</div>
+
+  <div class="tipbar" id="tipbar" hidden role="region" aria-label="Dobrovolný příspěvek">
+    <div class="tipbar-in">
+      <span class="tipbar-txt"><b>Pomohlo ti to?</b> Dobrovolný příspěvek 20 Kč. Nemusíš, funguje to všem stejně.</span>
+      <span class="tipbar-btns">
+        <button type="button" class="btn small" id="tipbar-yes">Ukázat QR</button>
+        <button type="button" class="btn ghost small" id="tipbar-no">Teď ne</button>
+      </span>
+        <span class="tipbar-bye" hidden>oka.... 😓</span>
+    </div>
+  </div>
+
+<script>
+/* ===== kartičky ===== */
+var FLASH = [
+  ["<span class=\"sym\">H</span><br>Jak se jmenuje prvek?","<b>Vodík</b>"],
+  ["<span class=\"sym\">He</span><br>Jak se jmenuje prvek?","<b>Helium</b>"],
+  ["<span class=\"sym\">Li</span><br>Jak se jmenuje prvek?","<b>Lithium</b>"],
+  ["<span class=\"sym\">Be</span><br>Jak se jmenuje prvek?","<b>Beryllium</b>"],
+  ["<span class=\"sym\">B</span><br>Jak se jmenuje prvek?","<b>Bor</b>"],
+  ["<span class=\"sym\">C</span><br>Jak se jmenuje prvek?","<b>Uhlík</b>"],
+  ["<span class=\"sym\">N</span><br>Jak se jmenuje prvek?","<b>Dusík</b>"],
+  ["<span class=\"sym\">O</span><br>Jak se jmenuje prvek?","<b>Kyslík</b>"],
+  ["<span class=\"sym\">F</span><br>Jak se jmenuje prvek?","<b>Fluor</b>"],
+  ["<span class=\"sym\">Ne</span><br>Jak se jmenuje prvek?","<b>Neon</b>"],
+  ["<span class=\"sym\">Na</span><br>Jak se jmenuje prvek?","<b>Sodík</b>"],
+  ["<span class=\"sym\">Mg</span><br>Jak se jmenuje prvek?","<b>Hořčík</b>"],
+  ["<span class=\"sym\">Al</span><br>Jak se jmenuje prvek?","<b>Hliník</b>"],
+  ["<span class=\"sym\">Si</span><br>Jak se jmenuje prvek?","<b>Křemík</b>"],
+  ["<span class=\"sym\">P</span><br>Jak se jmenuje prvek?","<b>Fosfor</b>"],
+  ["<span class=\"sym\">S</span><br>Jak se jmenuje prvek?","<b>Síra</b>"],
+  ["<span class=\"sym\">Cl</span><br>Jak se jmenuje prvek?","<b>Chlor</b>"],
+  ["<span class=\"sym\">Ar</span><br>Jak se jmenuje prvek?","<b>Argon</b>"],
+  ["<span class=\"sym\">K</span><br>Jak se jmenuje prvek?","<b>Draslík</b>"],
+  ["<span class=\"sym\">Ca</span><br>Jak se jmenuje prvek?","<b>Vápník</b>"],
+  ["<span class=\"sym\">Br</span><br>Jak se jmenuje prvek?","<b>Brom</b>"],
+  ["<span class=\"sym\">Kr</span><br>Jak se jmenuje prvek?","<b>Krypton</b>"],
+  ["<span class=\"sym\">Rb</span><br>Jak se jmenuje prvek?","<b>Rubidium</b>"],
+  ["<span class=\"sym\">Sr</span><br>Jak se jmenuje prvek?","<b>Stroncium</b>"],
+  ["<span class=\"sym\">Ag</span><br>Jak se jmenuje prvek?","<b>Stříbro</b>"],
+  ["<span class=\"sym\">I</span><br>Jak se jmenuje prvek?","<b>Jod</b>"],
+  ["<span class=\"sym\">Xe</span><br>Jak se jmenuje prvek?","<b>Xenon</b>"],
+  ["<span class=\"sym\">Cs</span><br>Jak se jmenuje prvek?","<b>Cesium</b>"],
+  ["<span class=\"sym\">Ba</span><br>Jak se jmenuje prvek?","<b>Baryum</b>"],
+  ["<span class=\"sym\">Pt</span><br>Jak se jmenuje prvek?","<b>Platina</b>"],
+  ["<span class=\"sym\">Au</span><br>Jak se jmenuje prvek?","<b>Zlato</b>"],
+  ["<span class=\"sym\">Hg</span><br>Jak se jmenuje prvek?","<b>Rtuť</b>"],
+  ["<span class=\"sym\">At</span><br>Jak se jmenuje prvek?","<b>Astat</b>"],
+  ["<span class=\"sym\">Rn</span><br>Jak se jmenuje prvek?","<b>Radon</b>"],
+  ["<span class=\"sym\">Fr</span><br>Jak se jmenuje prvek?","<b>Francium</b>"],
+  ["<span class=\"sym\">Ra</span><br>Jak se jmenuje prvek?","<b>Radium</b>"]];
+
+/* ===== kvíz =====
+   q = otázka, o = možnosti, a = index správné, w = vysvětlení
+   sent = věta (zvýrazní se) */
+var Q = [
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">H</span>?","acc":["Vodík"],"disp":"Vodík","w":"<span class=\"sym\">H</span> = <b>Vodík</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Vodík</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["H"],"cs":true,"disp":"H","w":"<b>Vodík</b> = <span class=\"sym\">H</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">He</span>?","acc":["Helium"],"disp":"Helium","w":"<span class=\"sym\">He</span> = <b>Helium</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Helium</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["He"],"cs":true,"disp":"He","w":"<b>Helium</b> = <span class=\"sym\">He</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Li</span>?","acc":["Lithium"],"disp":"Lithium","w":"<span class=\"sym\">Li</span> = <b>Lithium</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Lithium</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Li"],"cs":true,"disp":"Li","w":"<b>Lithium</b> = <span class=\"sym\">Li</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Be</span>?","acc":["Beryllium","Berylium"],"disp":"Beryllium","w":"<span class=\"sym\">Be</span> = <b>Beryllium</b> (také Berylium)"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Beryllium</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Be"],"cs":true,"disp":"Be","w":"<b>Beryllium</b> = <span class=\"sym\">Be</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">B</span>?","acc":["Bor"],"disp":"Bor","w":"<span class=\"sym\">B</span> = <b>Bor</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Bor</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["B"],"cs":true,"disp":"B","w":"<b>Bor</b> = <span class=\"sym\">B</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">C</span>?","acc":["Uhlík"],"disp":"Uhlík","w":"<span class=\"sym\">C</span> = <b>Uhlík</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Uhlík</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["C"],"cs":true,"disp":"C","w":"<b>Uhlík</b> = <span class=\"sym\">C</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">N</span>?","acc":["Dusík"],"disp":"Dusík","w":"<span class=\"sym\">N</span> = <b>Dusík</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Dusík</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["N"],"cs":true,"disp":"N","w":"<b>Dusík</b> = <span class=\"sym\">N</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">O</span>?","acc":["Kyslík"],"disp":"Kyslík","w":"<span class=\"sym\">O</span> = <b>Kyslík</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Kyslík</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["O"],"cs":true,"disp":"O","w":"<b>Kyslík</b> = <span class=\"sym\">O</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">F</span>?","acc":["Fluor"],"disp":"Fluor","w":"<span class=\"sym\">F</span> = <b>Fluor</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Fluor</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["F"],"cs":true,"disp":"F","w":"<b>Fluor</b> = <span class=\"sym\">F</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Ne</span>?","acc":["Neon"],"disp":"Neon","w":"<span class=\"sym\">Ne</span> = <b>Neon</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Neon</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Ne"],"cs":true,"disp":"Ne","w":"<b>Neon</b> = <span class=\"sym\">Ne</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Na</span>?","acc":["Sodík","Natrium"],"disp":"Sodík","w":"<span class=\"sym\">Na</span> = <b>Sodík</b> (také Natrium)"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Sodík</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Na"],"cs":true,"disp":"Na","w":"<b>Sodík</b> = <span class=\"sym\">Na</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Mg</span>?","acc":["Hořčík","Magnesium"],"disp":"Hořčík","w":"<span class=\"sym\">Mg</span> = <b>Hořčík</b> (také Magnesium)"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Hořčík</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Mg"],"cs":true,"disp":"Mg","w":"<b>Hořčík</b> = <span class=\"sym\">Mg</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Al</span>?","acc":["Hliník","Aluminium"],"disp":"Hliník","w":"<span class=\"sym\">Al</span> = <b>Hliník</b> (také Aluminium)"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Hliník</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Al"],"cs":true,"disp":"Al","w":"<b>Hliník</b> = <span class=\"sym\">Al</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Si</span>?","acc":["Křemík","Silicium"],"disp":"Křemík","w":"<span class=\"sym\">Si</span> = <b>Křemík</b> (také Silicium)"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Křemík</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Si"],"cs":true,"disp":"Si","w":"<b>Křemík</b> = <span class=\"sym\">Si</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">P</span>?","acc":["Fosfor"],"disp":"Fosfor","w":"<span class=\"sym\">P</span> = <b>Fosfor</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Fosfor</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["P"],"cs":true,"disp":"P","w":"<b>Fosfor</b> = <span class=\"sym\">P</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">S</span>?","acc":["Síra"],"disp":"Síra","w":"<span class=\"sym\">S</span> = <b>Síra</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Síra</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["S"],"cs":true,"disp":"S","w":"<b>Síra</b> = <span class=\"sym\">S</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Cl</span>?","acc":["Chlor"],"disp":"Chlor","w":"<span class=\"sym\">Cl</span> = <b>Chlor</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Chlor</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Cl"],"cs":true,"disp":"Cl","w":"<b>Chlor</b> = <span class=\"sym\">Cl</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Ar</span>?","acc":["Argon"],"disp":"Argon","w":"<span class=\"sym\">Ar</span> = <b>Argon</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Argon</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Ar"],"cs":true,"disp":"Ar","w":"<b>Argon</b> = <span class=\"sym\">Ar</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">K</span>?","acc":["Draslík","Kalium"],"disp":"Draslík","w":"<span class=\"sym\">K</span> = <b>Draslík</b> (také Kalium)"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Draslík</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["K"],"cs":true,"disp":"K","w":"<b>Draslík</b> = <span class=\"sym\">K</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Ca</span>?","acc":["Vápník","Calcium"],"disp":"Vápník","w":"<span class=\"sym\">Ca</span> = <b>Vápník</b> (také Calcium)"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Vápník</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Ca"],"cs":true,"disp":"Ca","w":"<b>Vápník</b> = <span class=\"sym\">Ca</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Br</span>?","acc":["Brom"],"disp":"Brom","w":"<span class=\"sym\">Br</span> = <b>Brom</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Brom</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Br"],"cs":true,"disp":"Br","w":"<b>Brom</b> = <span class=\"sym\">Br</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Kr</span>?","acc":["Krypton"],"disp":"Krypton","w":"<span class=\"sym\">Kr</span> = <b>Krypton</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Krypton</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Kr"],"cs":true,"disp":"Kr","w":"<b>Krypton</b> = <span class=\"sym\">Kr</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Rb</span>?","acc":["Rubidium"],"disp":"Rubidium","w":"<span class=\"sym\">Rb</span> = <b>Rubidium</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Rubidium</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Rb"],"cs":true,"disp":"Rb","w":"<b>Rubidium</b> = <span class=\"sym\">Rb</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Sr</span>?","acc":["Stroncium"],"disp":"Stroncium","w":"<span class=\"sym\">Sr</span> = <b>Stroncium</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Stroncium</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Sr"],"cs":true,"disp":"Sr","w":"<b>Stroncium</b> = <span class=\"sym\">Sr</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Ag</span>?","acc":["Stříbro"],"disp":"Stříbro","w":"<span class=\"sym\">Ag</span> = <b>Stříbro</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Stříbro</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Ag"],"cs":true,"disp":"Ag","w":"<b>Stříbro</b> = <span class=\"sym\">Ag</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">I</span>?","acc":["Jod","Jód"],"disp":"Jod","w":"<span class=\"sym\">I</span> = <b>Jod</b> (také Jód)"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Jod</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["I"],"cs":true,"disp":"I","w":"<b>Jod</b> = <span class=\"sym\">I</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Xe</span>?","acc":["Xenon"],"disp":"Xenon","w":"<span class=\"sym\">Xe</span> = <b>Xenon</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Xenon</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Xe"],"cs":true,"disp":"Xe","w":"<b>Xenon</b> = <span class=\"sym\">Xe</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Cs</span>?","acc":["Cesium","Cézium"],"disp":"Cesium","w":"<span class=\"sym\">Cs</span> = <b>Cesium</b> (také Cézium)"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Cesium</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Cs"],"cs":true,"disp":"Cs","w":"<b>Cesium</b> = <span class=\"sym\">Cs</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Ba</span>?","acc":["Baryum","Barium"],"disp":"Baryum","w":"<span class=\"sym\">Ba</span> = <b>Baryum</b> (také Barium)"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Baryum</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Ba"],"cs":true,"disp":"Ba","w":"<b>Baryum</b> = <span class=\"sym\">Ba</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Pt</span>?","acc":["Platina","Platin"],"disp":"Platina","w":"<span class=\"sym\">Pt</span> = <b>Platina</b> (také Platin)"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Platina</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Pt"],"cs":true,"disp":"Pt","w":"<b>Platina</b> = <span class=\"sym\">Pt</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Au</span>?","acc":["Zlato"],"disp":"Zlato","w":"<span class=\"sym\">Au</span> = <b>Zlato</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Zlato</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Au"],"cs":true,"disp":"Au","w":"<b>Zlato</b> = <span class=\"sym\">Au</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Hg</span>?","acc":["Rtuť"],"disp":"Rtuť","w":"<span class=\"sym\">Hg</span> = <b>Rtuť</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Rtuť</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Hg"],"cs":true,"disp":"Hg","w":"<b>Rtuť</b> = <span class=\"sym\">Hg</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">At</span>?","acc":["Astat"],"disp":"Astat","w":"<span class=\"sym\">At</span> = <b>Astat</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Astat</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["At"],"cs":true,"disp":"At","w":"<b>Astat</b> = <span class=\"sym\">At</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Rn</span>?","acc":["Radon"],"disp":"Radon","w":"<span class=\"sym\">Rn</span> = <b>Radon</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Radon</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Rn"],"cs":true,"disp":"Rn","w":"<b>Radon</b> = <span class=\"sym\">Rn</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Fr</span>?","acc":["Francium"],"disp":"Francium","w":"<span class=\"sym\">Fr</span> = <b>Francium</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Francium</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Fr"],"cs":true,"disp":"Fr","w":"<b>Francium</b> = <span class=\"sym\">Fr</span>"},
+  {"q":"Jaký je <b>název</b> prvku se značkou <span class=\"sym\">Ra</span>?","acc":["Radium"],"disp":"Radium","w":"<span class=\"sym\">Ra</span> = <b>Radium</b>"},
+  {"q":"Jaká je <b>značka</b> prvku <b>Radium</b>?<br><small class=\"tag\">Pozor na velká a malá písmena.</small>","acc":["Ra"],"cs":true,"disp":"Ra","w":"<b>Radium</b> = <span class=\"sym\">Ra</span>"},
+  {"q":"Prvek <b>sodík</b> má značku <b>Na</b>. Z jakého jména značka vznikla?","acc":["natrium"],"w":"Latinsky <b>natrium</b> → <span class=\"sym\">Na</span>."},
+  {"q":"Prvek <b>draslík</b> má značku <b>K</b>. Z jakého jména značka vznikla?","acc":["kalium"],"w":"Latinsky <b>kalium</b> → <span class=\"sym\">K</span>."},
+  {"q":"Prvek <b>zlato</b> má značku <b>Au</b>. Z jakého jména značka vznikla?","acc":["aurum"],"w":"Latinsky <b>aurum</b> → <span class=\"sym\">Au</span>."},
+  {"q":"Prvek <b>stříbro</b> má značku <b>Ag</b>. Z jakého jména značka vznikla?","acc":["argentum"],"w":"Latinsky <b>argentum</b> → <span class=\"sym\">Ag</span>."},
+  {"q":"Prvek <b>rtuť</b> má značku <b>Hg</b>. Z jakého jména značka vznikla?","acc":["hydrargyrum"],"w":"Latinsky <b>hydrargyrum</b> → <span class=\"sym\">Hg</span>."}];
+
+var ROUND = 6;
+
+/* ===== ukládání ===== */
+var KEY="prvky1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var S=load();
+if(!S.known){S.known={};}
+if(typeof S.fcId!=='number'){S.fcId=0;}
+if(!S.tab){S.tab='uc';}
+if(!S.quiz){S.quiz=null;}
+if(S.only===undefined){S.only=false;}
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0;var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function qText(q){return q.q||q.s;}
+
+/* ===== taby ===== */
+var TABS=["uc","fc","qz"];
+function showTab(t){
+  if(TABS.indexOf(t)<0){t="uc";}
+  TABS.forEach(function(x){document.getElementById(x).classList.toggle('on',x===t);});
+  [].forEach.call(document.querySelectorAll('#tabs button'),function(b){
+    b.classList.toggle('on',b.dataset.t===t);
+  });
+  S.tab=t; save(); window.scrollTo(0,0);
+}
+[].forEach.call(document.querySelectorAll('#tabs button'),function(b){
+  b.onclick=function(){showTab(b.dataset.t);};
+});
+
+function countKnown(){var n=0;for(var k in S.known){if(S.known[k]){n++;}}return n;}
+function badges(){
+  document.getElementById('bd-fc').textContent=countKnown()?countKnown()+'/'+FLASH.length:'';
+  var z=S.quiz;
+  document.getElementById('bd-qz').textContent=z?Math.min(z.i,z.order.length)+'/'+z.order.length:'';
+}
+
+/* ===== kartičky ===== */
+var deck=[], flip=false;
+function buildDeck(keep){
+  deck=[];
+  for(var i=0;i<FLASH.length;i++){ if(!S.only || !S.known[i]){deck.push(i);} }
+  if(keep===undefined || deck.indexOf(keep)<0){ S.fcId=deck.length?deck[0]:0; }
+  save();
+}
+function fcPos(){var p=deck.indexOf(S.fcId);return p<0?0:p;}
+function drawFC(){
+  var el=document.getElementById('fccard');
+  document.getElementById('fcknown').textContent='Umím '+countKnown()+' z '+FLASH.length;
+  if(!deck.length){
+    el.className='fc back';
+    el.innerHTML='Všechno označené jako „umím“. 🎉<small>Dej „Zobrazit všechny“, nebo jdi na kvíz.</small>';
+    document.getElementById('fcpos').textContent='';
+    badges(); return;
+  }
+  var pair=FLASH[S.fcId];
+  el.className='fc'+(flip?' back':'');
+  el.innerHTML='<div>'+(flip?pair[1]:pair[0])+'<small>'+(flip?'klikni pro otázku':'klikni pro odpověď')+'</small></div>';
+  document.getElementById('fcpos').textContent='Kartička '+(fcPos()+1)+' z '+deck.length+(S.known[S.fcId]?' · ✓ umím':'');
+  badges();
+}
+function fcMove(step){
+  if(!deck.length){return drawFC();}
+  var p=fcPos()+step;
+  if(p<0){p=deck.length-1;}
+  if(p>=deck.length){p=0;}
+  S.fcId=deck[p]; flip=false; save(); drawFC();
+}
+document.getElementById('fccard').onclick=function(){flip=!flip;drawFC();};
+document.getElementById('fccard').onkeydown=function(e){
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();flip=!flip;drawFC();}
+};
+document.getElementById('fcnext').onclick=function(){fcMove(1);};
+document.getElementById('fcprev').onclick=function(){fcMove(-1);};
+document.getElementById('fcyes').onclick=function(){
+  if(!deck.length){return;}
+  S.known[S.fcId]=true; save();
+  if(S.only){buildDeck(undefined);flip=false;drawFC();} else {fcMove(1);}
+};
+document.getElementById('fcno').onclick=function(){
+  if(!deck.length){return;}
+  S.known[S.fcId]=false; save(); fcMove(1);
+};
+document.getElementById('fconly').onclick=function(){
+  S.only=!S.only;
+  this.textContent=S.only?'Zobrazit všechny':'Jen co neumím';
+  buildDeck(S.fcId); flip=false; drawFC();
+};
+document.getElementById('fcreset').onclick=function(){
+  S.known={}; save(); buildDeck(S.fcId); drawFC();
+};
+
+/* ===== kvíz ===== */
+var box=document.getElementById('qbox'), pbar=document.getElementById('pbar'), dots=document.getElementById('dots');
+var answered=false;
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function parseNum(v){
+  v=String(v).replace(/ /g,' ').trim().replace(/,/g,'.');
+  var m=v.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if(m){return (+m[1])+(+m[2])/(+m[3]);}
+  v=v.replace(/\s+/g,'');
+  m=v.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if(m){return (+m[1])/(+m[2]);}
+  return /^-?\d+(\.\d+)?$/.test(v)?parseFloat(v):NaN;
+}
+function ansText(q){
+  if(q.o){return q.o[q.a];}
+  if(q.acc){return q.disp||q.acc[0];}
+  return q.disp||(String(q.num).replace('.',',')+(q.u?' '+q.u:''));
+}
+function newQuiz(ids){
+  S.quiz={order:shuffle(ids?ids.slice():Q.map(function(_,i){return i;})),i:0,score:0,wrong:[],res:[]};
+  save(); render();
+}
+function drawDots(){
+  var z=S.quiz, h='';
+  if(!z){dots.innerHTML='';return;}
+  for(var k=0;k<z.order.length;k++){
+    var c=z.res[k]===1?'d-ok':z.res[k]===0?'d-bad':(k===z.i?'d-now':'');
+    h+='<span class="'+c+'"></span>';
+  }
+  dots.innerHTML=h;
+  pbar.style.width=(z.i/z.order.length*100)+'%';
+}
+function render(){
+  var z=S.quiz;
+  if(!z){return newQuiz();}
+  drawDots(); badges();
+  if(z.i>=z.order.length){return finish();}
+  var q=Q[z.order[z.i]];
+  var kolo=Math.floor(z.i/ROUND)+1, kol=Math.ceil(z.order.length/ROUND);
+  var h='<div class="qn">Otázka '+(z.i+1)+'/'+z.order.length+' · kolo '+kolo+'/'+kol+' · správně '+z.score+'</div>';
+  h+='<div class="qt'+(q.sent?' sent':'')+'">'+q.q+'</div>';
+  if(q.o){
+    q.o.forEach(function(t,i){h+='<button class="opt" data-i="'+i+'">'+t+'</button>';});
+  } else {
+    h+='<div class="numrow"><input type="text" class="ans" id="ans" '+(q.num!==undefined?'inputmode="decimal" placeholder="číslo"':'placeholder="napiš odpověď"')+' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+(q.u?'<span class="unit">'+q.u+'</span>':'')+'</div>'
+      +'<div class="row"><button class="btn" id="chk">Zkontrolovat</button><button class="btn ghost" id="dk">Nevím</button></div>';
+  }
+  h+='<div id="fb"></div><div class="row"><button class="btn" id="go" hidden>Další ▸</button></div>';
+  box.innerHTML=h;
+  answered=false;
+  [].forEach.call(box.querySelectorAll('.opt'),function(b){
+    b.onclick=function(){ if(!answered){check(+b.dataset.i);} };
+  });
+  var inp=document.getElementById('ans');
+  if(inp){
+    document.getElementById('chk').onclick=function(){ if(!answered){checkTyped(false);} };
+    document.getElementById('dk').onclick=function(){ if(!answered){checkTyped(true);} };
+    inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); if(!answered){checkTyped(false);} else {next();} } };
+  }
+  document.getElementById('go').onclick=next;
+}
+function verdict(ok,q){
+  var z=S.quiz;
+  answered=true;
+  z.res[z.i]=ok?1:0;
+  if(ok){z.score++;}else{z.wrong.push(z.order[z.i]);}
+  save(); drawDots(); badges();
+  var fb=document.getElementById('fb');
+  fb.className='fb '+(ok?'ok':'bad');
+  fb.innerHTML='<b>'+(ok?'✅ Správně — ':'❌ Špatně — správně je ')+ansText(q)+'</b>'+q.w;
+  var go=document.getElementById('go');
+  go.hidden=false; go.focus();
+}
+function check(sel){
+  var z=S.quiz, q=Q[z.order[z.i]], ok=sel===q.a;
+  [].forEach.call(box.querySelectorAll('.opt'),function(b){
+    var i=+b.dataset.i;
+    if(i===q.a){b.classList.add('ok');}
+    else if(i===sel){b.classList.add('bad');}
+  });
+  verdict(ok,q);
+}
+function checkTyped(giveUp){
+  var z=S.quiz, q=Q[z.order[z.i]], inp=document.getElementById('ans'), raw=inp.value, ok=false;
+  if(!giveUp && raw.trim()===''){inp.focus();return;}
+  if(!giveUp){
+    if(q.num!==undefined){
+      var g=parseNum(raw), tol=q.tol!==undefined?q.tol:Math.abs(q.num)*0.005+1e-9;
+      ok=!isNaN(g)&&Math.abs(g-q.num)<=tol;
+    } else if(q.cs){
+      ok=q.acc.some(function(a){return raw.trim()===a;});
+    } else {
+      var v=norm(raw);
+      ok=v!==''&&q.acc.some(function(a){return norm(a)===v;});
+    }
+  }
+  inp.disabled=true;
+  document.getElementById('chk').disabled=true; document.getElementById('dk').disabled=true;
+  inp.classList.add(ok?'ok':'bad');
+  verdict(ok,q);
+}
+function next(){
+  var z=S.quiz;
+  z.i++; save();
+  if(z.i<z.order.length && z.i%ROUND===0){return breakScreen();}
+  render();
+}
+function breakScreen(){
+  var z=S.quiz;
+  drawDots();
+  var kolo=z.i/ROUND, kol=Math.ceil(z.order.length/ROUND), okv=0;
+  for(var i=z.i-ROUND;i<z.i;i++){if(z.res[i]===1){okv++;}}
+  box.innerHTML='<div class="qn">Pauza</div><h2 style="margin:0 0 4px">Kolo '+kolo+' z '+kol+' hotové</h2>'
+    +'<div class="score">'+okv+' / '+ROUND+'</div>'
+    +'<p>Zbývá '+(z.order.length-z.i)+' otázek. Můžeš pokračovat, nebo skončit — je to uložené.</p>'
+    +'<div class="row"><button class="btn" id="cont">Další kolo ▸</button>'
+    +'<button class="btn ghost" id="stop">Dost pro teď</button></div>';
+  document.getElementById('cont').onclick=render;
+  document.getElementById('stop').onclick=function(){
+    box.innerHTML='<div class="qn">Uloženo</div><h2 style="margin:0 0 4px">Máš to uložené</h2>'
+      +'<p>Až se vrátíš, naskočíš na otázku '+(z.i+1)+'.</p>'
+      +'<div class="row"><button class="btn" id="back">Pokračovat teď</button></div>';
+    document.getElementById('back').onclick=render;
+  };
+}
+function finish(){
+  var z=S.quiz;
+  pbar.style.width='100%';
+  var pct=Math.round(z.score/z.order.length*100);
+  var msg=pct===100?"Všechno správně. Prvky umíš.":pct>=80?"Dobré. Projeď si chyby dole.":pct>=50?"Půlka sedí. Projeď kartičky a dej „Jen chyby“.":"Projeď kartičky po skupinách, pak kvíz znovu.";
+  var h='<div class="qn">Hotovo</div><div class="score">'+z.score+' / '+z.order.length+' ('+pct+' %)</div><p>'+msg+'</p>';
+  if(z.wrong.length){
+    h+='<h3>Co ti nešlo:</h3><ul class="wrongs">';
+    z.wrong.forEach(function(id){
+      var q=Q[id];
+      h+='<li><span class="qt" style="display:block;margin:0 0 4px">'+q.q+'</span>→ <b>'+ansText(q)+'</b><br><span class="tag">'+q.w+'</span></li>';
+    });
+    h+='</ul>';
+  }
+  h+='<div class="row"><button class="btn" id="again">🔁 Celý kvíz znovu</button>';
+  if(z.wrong.length){h+='<button class="btn ghost" id="onlybad">Jen chyby ('+z.wrong.length+')</button>';}
+  h+='</div>';
+  box.innerHTML=h;
+  var bad=z.wrong.slice();
+  document.getElementById('again').onclick=function(){newQuiz();};
+  var ob=document.getElementById('onlybad');
+  if(ob){ob.onclick=function(){newQuiz(bad);};}
+  if(window.__tipbar){window.__tipbar.afterQuiz();}
+}
+document.getElementById('qreset').onclick=function(){newQuiz();};
+
+var mini=document.getElementById('mini');
+if(S.mini){mini.open=true;}
+mini.addEventListener('toggle',function(){S.mini=mini.open;save();});
+
+/* ===== start ===== */
+buildDeck(S.fcId);
+if(S.only){document.getElementById('fconly').textContent='Zobrazit všechny';}
+drawFC();
+render();
+badges();
+showTab(S.tab);
+
+/* ===== lišta s dobrovolným příspěvkem =====
+   Ukáže se JEDNOU po 45 s a pak už nikdy — volba se ukládá.
+   Jediná výjimka: po dokončení kvízu.
+   Během kvízu nevyskočí vůbec, aby nerušila. */
+(function(){
+  var bar=document.getElementById('tipbar');
+  if(!bar){return;}
+  var FIRST=45000, t=null, opened=false;
+
+  function quizOpen(){
+    var s=document.getElementById("qz");
+    return !!(s && s.classList.contains("on"));
+  }
+
+  function seen(){ try{ return !!S.tipSeen; }catch(e){ return false; } }
+  function markSeen(){ try{ S.tipSeen=true; save(); }catch(e){} }
+
+  function place(){
+    var nav=document.querySelector("nav"), o=0;
+    if(nav && getComputedStyle(nav).position==="fixed"){ o=Math.round(nav.getBoundingClientRect().height); }
+    bar.style.bottom = o ? o+"px" : "";
+  }
+  function show(){ if(opened){return;} resetLook(); place(); bar.hidden=false; }
+  function hide(){ bar.hidden=true; if(t){clearTimeout(t); t=null;} }
+
+  document.getElementById('tipbar-yes').onclick=function(){
+    opened=true; markSeen(); hide();
+    var tip=document.querySelector('.tip');
+    if(tip){ tip.scrollIntoView({block:'center'}); }
+  };
+  var txtEl=bar.querySelector('.tipbar-txt');
+  var btnEl=bar.querySelector('.tipbar-btns');
+  var byeEl=bar.querySelector('.tipbar-bye');
+  var byeT=null;
+
+  function resetLook(){
+    if(byeT){ clearTimeout(byeT); byeT=null; }
+    bar.classList.remove('bye');
+    if(byeEl){ byeEl.hidden=true; }
+    if(txtEl){ txtEl.hidden=false; }
+    if(btnEl){ btnEl.hidden=false; }
+  }
+
+  document.getElementById('tipbar-no').onclick=function(){
+    markSeen();
+    if(!byeEl){ hide(); return; }
+    txtEl.hidden=true; btnEl.hidden=true; byeEl.hidden=false;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce){ hide(); resetLook(); return; }
+    bar.classList.add('bye');
+    byeT=setTimeout(function(){ hide(); resetLook(); }, 3100);
+  };
+
+  function firstTry(){
+    if(seen() || opened){ return; }
+    if(quizOpen()){ t=setTimeout(firstTry, 20000); return; }
+    show();
+  }
+  if(!seen()){ t=setTimeout(firstTry, FIRST); }
+
+  window.addEventListener("resize", function(){ if(!bar.hidden){ place(); } });
+
+  window.__tipbar={
+    show:show, hide:hide, first:FIRST, seen:seen, isOff:function(){return opened;},
+    afterQuiz:function(){ if(opened){return;} setTimeout(show, 600); }
+  };
+})();
+</script>
+</body>
+</html>
