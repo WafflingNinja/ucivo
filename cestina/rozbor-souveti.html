@@ -24,6 +24,7 @@
   h1 span{color:var(--accent)}
   .sub{color:var(--dim);margin:6px 0 0;font-size:13px}
   .byline{margin:2px 0 10px;font-size:13px;color:var(--dim)}
+  .byline a{color:var(--accent)}
   .byline b{color:var(--text)}
 
   nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(3,1fr);
@@ -474,7 +475,7 @@
     </details>
     <details>
       <summary>Proč bych ti posílal peníze?</summary>
-      <div class="fa">Protože to zabralo čas, který jsi nemusel obětovat ty. Je tady postup na 4 kroky, <b id="faqfc">27 kartiček</b> a <b id="faqqz">58 otázek</b> s vysvětlením u každé. Když ti to ušetří hodinu, dvacka je slušný kurz.</div>
+      <div class="fa">Protože to zabralo čas, který jsi nemusel obětovat ty. Je tady postup na 4 kroky, <b id="faqfc">28 kartiček</b> a <b id="faqqz">63 otázek</b> s vysvětlením u každé. Když ti to ušetří hodinu, dvacka je slušný kurz.</div>
     </details>
     <details>
       <summary>Zaručuje mi to dobrou známku?</summary>
@@ -545,7 +546,8 @@ var FLASH = [
   ["<i>Ačkoli byl unavený, dohrál zápas.</i>","VV <b>přípustková</b>.<br>Navzdory čemu? I přes únavu."],
   ["<i>Když pršelo, zůstali jsme doma.</i>","1 VV <b>časová</b> + 2 VH.<br>VH je „zůstali jsme doma“, i když je druhá."],
   ["<i>Petr řekl, že přijde, až dokončí práci.</i>","<b>3 věty</b>: VH + VV předmětná + VV časová."],
-  ["<i>Musím jít nakoupit.</i>","<b>1 věta.</b> „Jít“ a „nakoupit“ jsou infinitivy."]
+  ["<i>Musím jít nakoupit.</i>","<b>1 věta.</b> „Jít“ a „nakoupit“ jsou infinitivy."],
+  ["<i>Dívka si oblékla šaty, které jí ušila babička, ale brzy si uvědomila, že jí jsou trochu velké.</i>","<b>4 věty</b>, souvětí složené.<br>VH · VV přívlastková · VH (odporovací k první) · VV předmětná."]
 ];
 
 /* ===== kvíz =====
@@ -618,7 +620,13 @@ var Q = [
   {q:"<b>Knížka kterou jsem četl byla dobrá.</b><br>Kolik čárek tam patří?",sent:1,o:["jedna","dvě","žádná","tři"],a:1,w:"Vložená VV přívlastková → čárka před „kterou“ i za „četl“."},
   {q:"<b>Buď zůstanu, nebo odejdu.</b><br>Píše se čárka?",sent:1,o:["Ano, před „nebo“","Ne","Ano, před „buď“","Jen když jde o otázku"],a:0,w:"Vylučovací poměr (dvojitý výraz buď–nebo) → čárka před druhým výrazem."},
   {q:"<b>Ani nepřišel ani nezavolal.</b><br>Kolik čárek tam patří?",sent:1,o:["jedna, před druhé „ani“","dvě, před obě „ani“","žádná","tři"],a:0,w:"Dvojitý spojovací výraz → čárka až před druhým."},
-  {q:"<b>Nepřišel, neboť byl nemocný.</b><br>Proč je tam čárka?",sent:1,o:["protože jde o VV","protože jde o jiný než slučovací poměr mezi VH","protože je věta dlouhá","protože je tam infinitiv"],a:1,w:"„Neboť“ je souřadicí → dvě VH v příčinném poměru, čárka před spojkou."}
+  {q:"<b>Nepřišel, neboť byl nemocný.</b><br>Proč je tam čárka?",sent:1,o:["protože jde o VV","protože jde o jiný než slučovací poměr mezi VH","protože je věta dlouhá","protože je tam infinitiv"],a:1,w:"„Neboť“ je souřadicí → dvě VH v příčinném poměru, čárka před spojkou."},
+  /* --- celý rozbor jednoho souvětí --- */
+  {q:"<b>Dívka si oblékla šaty, které jí ušila babička, ale brzy si uvědomila, že jí jsou trochu velké.</b><br>Kolik vět je v souvětí?",sent:1,o:["2","3","4","5"],a:2,w:"oblékla · ušila · uvědomila · jsou = čtyři určitá slovesa → čtyři věty."},
+  {q:"<b>Dívka si oblékla šaty, které jí ušila babička, ale brzy si uvědomila, že jí jsou trochu velké.</b><br>Jaký je to typ souvětí?",sent:1,o:["souřadné","podřadné","složené","věta jednoduchá"],a:2,w:"Dvě VH (<i>oblékla, uvědomila</i>) + dvě VV → souvětí složené."},
+  {q:"<b>Dívka si oblékla šaty, které jí ušila babička, ale brzy si uvědomila, že jí jsou trochu velké.</b><br>Jaký druh VV je „které jí ušila babička“?",sent:1,o:["předmětná","přívlastková","příčinná","podmětná"],a:1,w:"Jaké šaty? <i>Které jí ušila babička</i> → přívlastková."},
+  {q:"<b>Dívka si oblékla šaty, které jí ušila babička, ale brzy si uvědomila, že jí jsou trochu velké.</b><br>Jaký druh VV je „že jí jsou trochu velké“?",sent:1,o:["předmětná","přívlastková","podmětná","přísl. míry"],a:0,w:"Uvědomila si <b>co?</b> → předmětná."},
+  {q:"<b>Dívka si oblékla šaty, které jí ušila babička, ale brzy si uvědomila, že jí jsou trochu velké.</b><br>Jaký je poměr mezi větami hlavními?",sent:1,o:["slučovací","odporovací","důsledkový","vylučovací"],a:1,w:"„Ale“ → odporovací. Čárka před „ale“."}
 ];
 
 var ROUND = 6;

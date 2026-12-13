@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matika — přímá a nepřímá úměrnost (trojčlenka)</title>
+<style>
+  :root{
+    --bg:#0f1417; --panel:#161d21; --panel2:#1c2529; --line:#293439;
+    --text:#e8efee; --dim:#94a6a5; --accent:#4bd6a5; --accent2:#2f9d78;
+    --ok:#4bd6a5; --bad:#e05252; --warn:#e0b04e;
+    --radius:14px; --tap:48px; --navh:62px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);overflow-wrap:break-word;
+    font:16px/1.6 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    padding:0 16px calc(var(--navh) + 26px + env(safe-area-inset-bottom));}
+  @media(min-width:760px){body{padding-bottom:60px}}
+  .wrap{max-width:820px;margin:0 auto}
+
+  header{padding:16px 0 4px}
+  h1{font-size:clamp(20px,5.2vw,28px);margin:0;letter-spacing:-.3px;line-height:1.15}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--dim);margin:6px 0 0;font-size:13px}
+  .byline{margin:2px 0 10px;font-size:13px;color:var(--dim)}
+  .byline a{color:var(--accent)}
+  .byline b{color:var(--text)}
+
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(3,1fr);
+    background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{min-height:var(--navh);border:0;background:transparent;color:var(--dim);font:inherit;
+    font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;cursor:pointer;padding:6px 2px}
+  nav .ic{font-size:19px;line-height:1}
+  nav button.on{color:var(--accent)}
+  nav .bd{font-size:10px;min-height:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+  nav button.on .bd{color:var(--accent)}
+  @media(min-width:760px){
+    nav{position:sticky;top:0;bottom:auto;display:flex;gap:8px;background:var(--bg);
+      border-top:0;border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:8px}
+    nav button{min-height:46px;flex-direction:row;gap:8px;font-size:15px;padding:0 16px;
+      border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+    nav button.on{background:#12302a;border-color:var(--accent)}
+    nav .bd{font-size:12px}
+  }
+  main{padding-top:14px}
+  section{display:none} section.on{display:block}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;margin-bottom:14px}
+  @media(max-width:520px){.card{padding:16px 14px}}
+  .card h2{margin:0 0 12px;font-size:18px;color:var(--accent)}
+  .card h3{margin:16px 0 6px;font-size:15px;color:#fff}
+  p{margin:8px 0}
+  ul{margin:6px 0;padding-left:20px} li{margin:5px 0}
+  .key{color:var(--accent);font-weight:600}
+  .note{font-size:13px;color:var(--dim);border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+  .tag{font-size:12px;color:var(--dim)}
+
+  details.mini{background:#12302a;border:1px solid var(--accent);border-radius:var(--radius);
+    margin-bottom:14px;padding:0;overflow:hidden}
+  details.mini>summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;
+    gap:8px;padding:12px 18px;font-size:17px;font-weight:600}
+  details.mini>summary::-webkit-details-marker{display:none}
+  details.mini>summary::after{content:"rozbalit";margin-left:auto;font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--accent)}
+  details.mini[open]>summary::after{content:"sbalit"}
+  details.mini ol{margin:0;padding:0 18px 18px 38px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+  thead th{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+  tbody tr:last-child td{border-bottom:none}
+  td b{color:var(--accent)}
+  table.wrapcell td,table.wrapcell th{white-space:normal}
+  .num{width:26px;color:var(--dim);font-variant-numeric:tabular-nums}
+
+  ol.steps{margin:6px 0;padding-left:22px}
+  ol.steps li{margin:12px 0}
+
+  /* schéma souvětí */
+  .sch{display:flex;align-items:center;justify-content:center;margin:12px 0 6px;
+    padding:2px 0;overflow-x:auto}
+  .sb{flex:none;min-height:52px;min-width:96px;max-width:190px;padding:8px 10px;border:2px solid var(--accent);
+    border-radius:10px;background:#12302a;display:flex;flex-direction:column;justify-content:center;
+    text-align:center;font-size:13.5px;font-weight:700;line-height:1.25}
+  .sb small{display:block;font-weight:400;color:var(--dim);font-size:11px;margin-top:3px}
+  .sb.vv{border-color:var(--warn);background:#2a2412}
+  .lk{position:relative;flex:1 1 70px;min-width:64px;height:52px}
+  .lk::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--dim);opacity:.55}
+  .lk i{position:absolute;left:50%;top:1px;transform:translateX(-50%);font-style:normal;font-size:10.5px;
+    color:var(--dim);background:var(--panel);padding:0 4px;white-space:nowrap}
+  .sch.v{flex-direction:column}
+  .sch.v .lk{width:100%;flex:none;height:40px;min-width:0}
+  .sch.v .lk::after{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .sch.v .lk i{left:calc(50% + 6px);top:50%;transform:translateY(-50%)}
+  .cap{font-size:12.5px;color:var(--dim);margin:0 0 14px;text-align:center}
+
+  .fcbar{display:flex;gap:14px;margin-bottom:10px;color:var(--dim);font-size:13.5px;flex-wrap:wrap}
+  .fc{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+    min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:26px;cursor:pointer;font-size:19px;user-select:none}
+  .fc small{display:block;color:var(--dim);font-size:12px;margin-top:14px}
+  .fc.back{background:#12302a;border-color:var(--accent2);font-size:17px}
+
+  .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  button.btn{background:var(--accent);color:#05231a;border:0;min-height:var(--tap);padding:10px 20px;
+    border-radius:11px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  button.btn.big{flex:1 1 44%}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button.small{min-height:40px;padding:6px 13px;font-size:13.5px}
+
+  .bar{height:7px;background:var(--panel2);border-radius:999px;overflow:hidden;margin-bottom:8px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0}
+  .dots{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+  .dots span{width:9px;height:9px;border-radius:50%;background:var(--panel2);border:1px solid var(--line)}
+  .dots span.d-ok{background:var(--ok);border-color:var(--ok)}
+  .dots span.d-bad{background:var(--bad);border-color:var(--bad)}
+  .dots span.d-now{background:var(--accent);border-color:var(--accent)}
+  .qn{color:var(--dim);font-size:13px;margin-bottom:6px}
+  .qt{font-size:18px;margin-bottom:14px;line-height:1.45}
+  .qt.sent{font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;
+    padding:12px 14px}
+  .qt b{color:var(--accent)}
+  .opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);
+    color:var(--text);min-height:var(--tap);padding:12px 14px;border-radius:11px;margin-bottom:8px;
+    cursor:pointer;font:inherit;font-size:16px}
+  .opt:hover{border-color:var(--accent)}
+  .opt.sel{border-color:var(--accent);background:#12302a}
+  .opt.ok{border-color:var(--ok);background:#123025}
+  .opt.bad{border-color:var(--bad);background:#31161a}
+  .fb{margin-top:14px;padding:12px 14px;border-radius:11px;font-size:15px}
+  .fb.ok{background:#123025;border:1px solid var(--ok)}
+  .fb.bad{background:#31161a;border:1px solid var(--bad)}
+  .fb>b:first-child{display:block;margin-bottom:4px}
+  .score{font-size:40px;font-weight:700;color:var(--accent);margin:8px 0}
+  .wrongs li{margin:10px 0}
+  .saved{font-size:12px;color:var(--dim);margin-top:14px}
+
+  details.help{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 0 4px;overflow:hidden}
+  details.help>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;
+    padding:10px 15px;font-size:15px;font-weight:600}
+  details.help>summary::-webkit-details-marker{display:none}
+  details.help>summary::after{content:"+";margin-left:auto;color:var(--accent);font-size:19px}
+  details.help[open]>summary::after{content:"–"}
+  details.help ol,details.help ul{margin:0;padding:0 15px 4px 36px;font-size:14.5px}
+  details.help p{margin:4px 15px 14px;font-size:14.5px;color:var(--dim)}
+
+  .tipbar{position:fixed;left:0;right:0;z-index:70;background:var(--panel);
+    border-top:1px solid var(--accent);padding:11px 16px;
+    bottom:0;padding-bottom:calc(11px + env(safe-area-inset-bottom, 0px))}
+  .tipbar-in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .tipbar-txt{flex:1;min-width:170px;font-size:13.5px;color:var(--dim);line-height:1.45}
+  .tipbar-txt b{color:var(--text)}
+  .tipbar-btns{display:flex;gap:8px;flex:none}
+  .tipbar{transition:opacity 3s linear}
+  .tipbar.bye{opacity:0;pointer-events:none}
+  .tipbar-bye{flex:1;text-align:center;font-size:16px;padding:6px 0}
+  .tipbar [hidden]{display:none!important}
+  @media (prefers-reduced-motion: reduce){ .tipbar{transition:none} }
+
+  section.faq{display:block;margin-top:26px}
+  .faq h2{font-size:17px;margin:0 0 10px;color:var(--accent)}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+  .faq summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;
+    padding:11px 15px;font-size:15px;font-weight:600;color:var(--text)}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";margin-left:auto;color:var(--accent);font-size:19px;line-height:1}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq .fa{padding:0 15px 15px;font-size:14.5px;color:var(--dim);line-height:1.6}
+  .faq .fa b{color:var(--text)}
+
+  section.tip{display:flex;align-items:center;gap:15px;margin-top:26px;padding:15px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+  .tip img{flex:none;width:108px;height:108px;background:#fff;border-radius:8px;padding:4px}
+  .tip b{display:block;font-size:15px;margin-bottom:4px}
+  .tip p{font-size:13.5px;color:var(--dim);margin:0 0 6px}
+  .tip .acc{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;
+    -webkit-user-select:all;user-select:all}
+  @media(max-width:439px){section.tip{gap:12px;padding:13px}.tip img{width:94px;height:94px}}
+
+  @media (prefers-reduced-motion: no-preference){.bar i{transition:width .2s linear}}
+
+  .author{margin:26px 0 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  section.author{display:block}
+  .author h2{margin:0 0 8px;font-size:17px;color:var(--accent)}
+  .author p{margin:0 0 12px;font-size:14.5px;line-height:1.6;color:var(--dim)}
+  .author .links{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+  .author .links a{display:flex;align-items:center;gap:7px;min-height:48px;padding:0 14px;
+    border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--dim);
+    text-decoration:none;font-size:14px}
+  .author .links b{color:var(--text);font-weight:800;word-break:break-all}
+
+  .numrow{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+  input.ans{flex:1;min-width:0;min-height:var(--tap);padding:10px 14px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font:inherit;font-size:17px}
+  input.ans:focus{outline:2px solid var(--accent);outline-offset:1px}
+  input.ans.ok{border-color:var(--ok)} input.ans.bad{border-color:var(--bad)}
+  .unit{color:var(--dim);font-size:15px;white-space:nowrap}
+  .sym{font-size:26px;font-weight:800;color:var(--accent);letter-spacing:.5px}
+  table.el td,table.el th{white-space:normal}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+  .grid3 div{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:8px 12px;display:flex;gap:10px;align-items:baseline}
+  .grid3 b{font-size:22px;color:var(--accent);min-width:34px}
+  .grid3 span{font-size:15px}
+  .eq{font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 14px;margin:8px 0;line-height:1.7}
+  .tl{list-style:none;margin:8px 0;padding:0;border-left:3px solid var(--accent2)}
+  .tl li{margin:0;padding:8px 0 8px 14px;display:flex;gap:12px;align-items:baseline}
+  .tl .yr{flex:none;min-width:58px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+  .eight{counter-reset:e;list-style:none;margin:8px 0;padding:0}
+  .eight li{counter-increment:e;position:relative;padding:10px 12px 10px 46px;margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:11px}
+  .eight li::before{content:counter(e);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--btn,#111);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+  :root{--btn:#05231a}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Matika — <span>trojčlenka</span></h1>
+    <p class="byline"><a href="#autor">sítě dole</a></p>
+    <p class="sub">přímá a nepřímá úměrnost · slovní úlohy · číselný kvíz · postup se ukládá</p>
+  </header>
+
+  <nav id="tabs">
+    <button data-t="uc"><span class="ic">📖</span><span>Tahák</span><span class="bd"></span></button>
+    <button data-t="fc"><span class="ic">🃏</span><span>Kartičky</span><span class="bd" id="bd-fc"></span></button>
+    <button data-t="qz"><span class="ic">✅</span><span>Kvíz</span><span class="bd" id="bd-qz"></span></button>
+  </nav>
+
+  <main>
+
+  <!-- ==================== TAHÁK ==================== -->
+  <section id="uc">
+    <details class="mini" id="mini">
+      <summary>Minimum na test — 4 věty</summary>
+      <ol>
+        <li>Zapiš <span class="key">dva řádky</span> a převeď jednotky.</li>
+        <li><span class="key">Víc → víc</span> = přímá. <span class="key">Víc → míň</span> = nepřímá.</li>
+        <li>Přímá: <span class="key">poměr</span> je stejný. Nepřímá: <span class="key">součin</span> je stejný.</li>
+        <li>Lidi a stroje zaokrouhluj <span class="key">nahoru</span>.</li>
+      </ol>
+    </details>
+
+
+    <div class="card">
+      <h2>Postup — 4 kroky</h2>
+      <ol class="steps">
+        <li><b>Zapiš dva řádky.</b><br>Stejné jednotky pod sebe. Hledané <i>x</i> je na druhém řádku.</li>
+        <li><b>Přímá, nebo nepřímá?</b><br>Zvětším první údaj. Druhý se <b>zvětší</b> → přímá. Druhý se <b>zmenší</b> → nepřímá.</li>
+        <li><b>Vypočítej x.</b><br>Řádky: <i>a … b</i> a <i>c … x</i>.<br>Přímá: x = b · c : a.<br>Nepřímá: x = a · b : c.</li>
+        <li><b>Odpověz větou</b> a zkontroluj, jestli výsledek dává smysl.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Přímá úměrnost — víc → víc</h2>
+      <div class="eq">5 kg jablek … 120 Kč<br>8 kg jablek … <b>x</b> Kč<br>x = 120 · 8 : 5 = <span class="key">192 Kč</span></div>
+      <ul>
+        <li>Víc kilogramů, víc peněz.</li>
+        <li>Poměr je stejný: 5 : 120 = 8 : x.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Nepřímá úměrnost — víc → míň</h2>
+      <div class="eq">4 malíři … 20 dní<br><b>x</b> malířů … 15 dní<br>x = 4 · 20 : 15 = 5,33 → <span class="key">6 malířů</span></div>
+      <ul>
+        <li>Míň dní, víc malířů.</li>
+        <li>Součin je stejný: 4 · 20 = x · 15.</li>
+        <li>Počet lidí se zaokrouhluje <b>nahoru</b>.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Jednotky — převeď před počítáním</h2>
+      <div class="eq">Z 1 t vody 25 kg soli. Kolik t vody na 7 t soli?<br>1 t … 25 kg<br><b>x</b> t … 7 000 kg<br>x = 7 000 : 25 = <span class="key">280 t</span></div>
+      <ul>
+        <li>7 t = <b>7 000 kg</b> (kilogramy a tuny se nesmí míchat).</li>
+        <li>3/4 hodiny = <b>45 min</b>.</li>
+        <li>Půl hodiny = <b>30 min</b>.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Složená úloha — kohouty a traktory</h2>
+      <div class="eq">Kohout naplní nádrž za 72 min. Po 30 min přibude druhý stejný.<br>Zbývá práce na 72 − 30 = 42 min jednoho kohoutu.<br>Dva kohouty: 42 : 2 = 21 min.<br>Celkem <span class="key">30 + 21 = 51 min</span>.</div>
+      <div class="eq">6 traktorů zoře pole za 8 dní. Po 2 dnech zbývají 4.<br>Hotovo 2/8, zbývá 6/8 = 6 dní práce šesti traktorů.<br>Čtyři: 6 · 6 : 4 = 9 dní. Celkem 2 + 9 = 11 dní → o <span class="key">3 dny</span> déle.</div>
+    </div>
+
+    <div class="card">
+      <h2>Pasti</h2>
+      <ul>
+        <li><b>Různé jednotky.</b> t a kg, h a min. Převeď.</li>
+        <li><b>Přímá × nepřímá.</b> Neurčuj to podle slov „víc“ a „míň“ v zadání, ale podle toho, co se děje s druhou veličinou.</li>
+        <li><b>Zaokrouhlování.</b> Lidi, stroje, auta nahoru. Peníze na koruny nebo haléře.</li>
+        <li><b>Obrácený zlomek.</b> Při nepřímé úměrnosti nepočítej „křížem“ jako u přímé.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Ověřeno — kde to bývá nepřesné</h2>
+      <ul>
+        <li><b>Zaokrouhlení počtu lidí.</b> Výsledek 5,33 malíře se zaokrouhluje na <b>6</b>. Pět by práci nestihlo.</li>
+        <li><b>Přesný × zaokrouhlený výsledek.</b> 4,6875 kg se v testu často píše jako 4,69 kg. Zaokrouhli podle zadání.</li>
+        <li><b>Přímá úměrnost</b> platí jen při stálé rychlosti, stálé ceně za kus atd. Zadání to tak předpokládá.</li>
+      </ul>
+      <div class="note">Čísla v úlohách jsou přepočítaná skriptem a ověřená dosazením.</div>
+    </div>
+  </section>
+
+  <!-- ==================== KARTIČKY ==================== -->
+  <section id="fc">
+    <div class="fcbar"><span id="fcpos"></span><span id="fcknown"></span></div>
+    <div class="fc" id="fccard" tabindex="0" role="button"></div>
+    <div class="row">
+      <button class="btn big" id="fcyes">✓ Umím</button>
+      <button class="btn ghost big" id="fcno">✗ Ještě ne</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost small" id="fcprev">◂ Zpět</button>
+      <button class="btn ghost small" id="fcnext">Přeskočit ▸</button>
+      <button class="btn ghost small" id="fconly">Jen co neumím</button>
+      <button class="btn ghost small" id="fcreset">Vynulovat značky</button>
+    </div>
+    <p class="saved">Značky se ukládají. Zavři to kdykoli, vrátíš se na stejnou kartičku.</p>
+  </section>
+
+  <!-- ==================== KVÍZ ==================== -->
+  <section id="qz">
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="dots" id="dots"></div>
+    <div class="card" id="qbox"></div>
+    <details class="help">
+      <summary>Nápověda — vzorce</summary>
+      <ul>
+        <li><b>přímá</b>: a : b = c : x → x = b · c : a</li>
+        <li><b>nepřímá</b>: a · b = c · x → x = a · b : c</li>
+        <li>Desetinná čárka i tečka projdou. Zlomek napiš jako 3/4.</li>
+      </ul>
+    </details>
+    <div class="row"><button class="btn ghost small" id="qreset">↺ Začít kvíz od začátku</button></div>
+    <p class="saved">Kvíz jede po kolech po 6 otázkách. Po každém kole je pauza a postup je uložený.</p>
+  </section>
+
+  </main>
+
+  <section class="author" id="autor">
+    <h2>Kdo to udělal</h2>
+    <p>Tenhle materiál jsem napsal a naprogramoval já, sám. Není to práce nikoho jiného. Když ho posíláš dál, nech ho celý i s tímhle blokem.</p>
+    <ul class="links"><li><a href="https://www.tiktok.com/@waffleninja7" target="_blank" rel="noopener noreferrer"><span>TikTok</span> <b>@waffleninja7</b></a></li><li><a href="https://t.me/TheWaffleNinja" target="_blank" rel="noopener noreferrer"><span>Telegram</span> <b>@TheWaffleNinja</b></a></li><li><a href="https://www.instagram.com/angel_dust.mp4/" target="_blank" rel="noopener noreferrer"><span>Instagram</span> <b>angel_dust.mp4</b></a></li></ul>
+  </section>
+
+  <section class="faq">
+    <h2>Časté otázky</h2>
+    <details>
+      <summary>Musím zaplatit, abych to mohl použít?</summary>
+      <div class="fa">Ne. Všechno je odemčené, nic se neschovává za platbu. QR kód dole je dobrovolný.</div>
+    </details>
+    <details>
+      $1Protože to zabralo čas, který jsi nemusel obětovat ty. Je tady postup na 4 kroky, <b>15 kartiček</b> a <b>32 otázek</b> s výpočtem u každé. Když ti to ušetří hodinu, dvacka je slušný kurz.$2
+    </details>
+    <details>
+      <summary>Zaručuje mi to dobrou známku?</summary>
+      <div class="fa"><b>Ne.</b> Tohle nikdy tvrdit nebudu. Materiál je sestavený podle běžného učiva. Když se zeptáš na něco jiného, tady to nenajdeš. Není to oficiální materiál. Ber to jako pomůcku navíc, ne jako náhradu učení.</div>
+    </details>
+    <details>
+      $1Všechny úlohy jsou přepočítané skriptem a zkontrolované dosazením. Kde se zaokrouhlení liší podle zadání, je to v kartě <b>„Ověřeno“</b>. Když přesto chybu najdeš, napiš mi a opravím ji.$2
+    </details>
+    <details>
+      <summary>Můžu to poslat dál?</summary>
+      <div class="fa">Jo. Komukoliv. Je to jeden soubor, funguje i bez internetu.</div>
+    </details>
+    <details>
+      <summary>Kam ty peníze jdou?</summary>
+      <div class="fa">Na nástroje, kterými to dělám, a na čas, který v tom strávím. Za každý předmět je v QR kódu jiná zpráva, takže vím, co lidem reálně pomáhá, a podle toho dělám další.</div>
+    </details>
+  </section>
+
+  <section class="tip">
+    <img src="data:image/png;base64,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" alt="QR kód pro platbu 20 Kč na účet 300369512/0300" width="108" height="108">
+    <div>
+      <b>Kdyby chtěl někdo přihodit na kafe</b>
+      <p>Dělal jsem to hlavně pro sebe, tak si to klidně vezmi. Naskenuj QR bankovní aplikací — částka <b>20 Kč</b> se vyplní sama. Nemusí nikdo, funguje to všem stejně.</p>
+      <span class="acc">300369512 / 0300 · 20 Kč</span>
+    </div>
+  </section>
+
+</div>
+
+  <div class="tipbar" id="tipbar" hidden role="region" aria-label="Dobrovolný příspěvek">
+    <div class="tipbar-in">
+      <span class="tipbar-txt"><b>Pomohlo ti to?</b> Dobrovolný příspěvek 20 Kč. Nemusíš, funguje to všem stejně.</span>
+      <span class="tipbar-btns">
+        <button type="button" class="btn small" id="tipbar-yes">Ukázat QR</button>
+        <button type="button" class="btn ghost small" id="tipbar-no">Teď ne</button>
+      </span>
+        <span class="tipbar-bye" hidden>oka.... 😓</span>
+    </div>
+  </div>
+
+<script>
+/* ===== kartičky ===== */
+var FLASH = [
+  ["Co je trojčlenka?","Výpočet z <b>tří známých čísel</b> čtvrtého (x).<br>Úloha buď o přímé, nebo nepřímé úměrnosti."],
+  ["Přímá úměrnost","<b>víc → víc</b> (míň → míň)<br><i>víc jablek → víc peněz</i>"],
+  ["Nepřímá úměrnost","<b>víc → míň</b><br><i>víc dělníků → míň dní</i>"],
+  ["Postup — krok 1","<b>Zapiš dva řádky.</b><br>Stejné jednotky pod sebe. Hledané x do druhého řádku."],
+  ["Postup — krok 2","<b>Rozhodni:</b> přímá, nebo nepřímá?<br>Zeptej se: když zvětším jedno, zvětší se druhé?"],
+  ["Postup — krok 3","<b>Vypočítej x.</b><br>Přímá: x = b · c : a<br>Nepřímá: x = a · b : c"],
+  ["Postup — krok 4","<b>Odpověz větou</b> s jednotkou.<br>Lidé a stroje zaokrouhluj <b>nahoru</b>."],
+  ["Přímá: příklad","5 kg … 120 Kč<br>8 kg … x<br>x = 120 · 8 : 5 = <b>192 Kč</b>"],
+  ["Nepřímá: příklad","4 malíři … 20 dní<br>x malířů … 15 dní<br>x = 4 · 20 : 15 ≈ 5,33 → <b>6 malířů</b>"],
+  ["Jednotky","Před počítáním převeď na <b>stejné jednotky</b>.<br>7 t = 7 000 kg · 3/4 h = 45 min"],
+  ["Tři čtvrtě hodiny","<b>45 minut</b>"],
+  ["Půl hodiny · čtvrt hodiny","<b>30 minut</b> · <b>15 minut</b>"],
+  ["Past: dělník 0,33","Člověka, stroj ani traktor nelze rozpůlit.<br>5,33 → <b>6</b>"],
+  ["Kontrola výsledku","Přímá: víc → víc, tak by x mělo být větší.<br>Nepřímá: víc → míň, tak by x mělo být menší."],
+  ["Složená úloha","Rozděl ji: <b>co už je hotové</b>, pak <b>co zbývá</b> a s kým.<br>Čas = práce : počet."]];
+
+/* ===== kvíz =====
+   q = otázka, o = možnosti, a = index správné, w = vysvětlení
+   sent = věta (zvýrazní se) */
+var Q = [
+  {"q":"<b>Čím víc kilogramů jablek koupíš, tím víc zaplatíš.</b><br>Jaká je to úměrnost?","sent":1,"o":["nepřímá úměrnost","žádná úměrnost","přímá úměrnost"],"a":2,"w":"Víc → víc (nebo míň → míň). Počítáš „křížem“ ve stejném směru."},
+  {"q":"<b>Čím víc dělníků pracuje, tím méně dní práce trvá.</b><br>Jaká je to úměrnost?","sent":1,"o":["nepřímá úměrnost","žádná úměrnost","přímá úměrnost"],"a":0,"w":"Víc → míň. Součin je pořád stejný."},
+  {"q":"<b>Čím delší cesta, tím víc benzínu auto spotřebuje.</b><br>Jaká je to úměrnost?","sent":1,"o":["nepřímá úměrnost","přímá úměrnost","žádná úměrnost"],"a":1,"w":"Víc → víc (nebo míň → míň). Počítáš „křížem“ ve stejném směru."},
+  {"q":"<b>Čím větší rychlost, tím kratší doba jízdy na stejné trase.</b><br>Jaká je to úměrnost?","sent":1,"o":["nepřímá úměrnost","žádná úměrnost","přímá úměrnost"],"a":0,"w":"Víc → míň. Součin je pořád stejný."},
+  {"q":"<b>Čím víc porcí vaříš, tím víc mouky potřebuješ.</b><br>Jaká je to úměrnost?","sent":1,"o":["přímá úměrnost","žádná úměrnost","nepřímá úměrnost"],"a":0,"w":"Víc → víc (nebo míň → míň). Počítáš „křížem“ ve stejném směru."},
+  {"q":"<b>Čím víc traktorů zoře pole, tím méně dní to trvá.</b><br>Jaká je to úměrnost?","sent":1,"o":["žádná úměrnost","přímá úměrnost","nepřímá úměrnost"],"a":2,"w":"Víc → míň. Součin je pořád stejný."},
+  {"q":"<b>Čím víc čerpadel vyčerpává nádrž, tím kratší doba čerpání.</b><br>Jaká je to úměrnost?","sent":1,"o":["přímá úměrnost","nepřímá úměrnost","žádná úměrnost"],"a":1,"w":"Víc → míň. Součin je pořád stejný."},
+  {"q":"<b>Čím víc litrů benzínu natankuješ, tím víc zaplatíš.</b><br>Jaká je to úměrnost?","sent":1,"o":["nepřímá úměrnost","přímá úměrnost","žádná úměrnost"],"a":1,"w":"Víc → víc (nebo míň → míň). Počítáš „křížem“ ve stejném směru."},
+  {"q":"Z 1 t mořské vody se získá 25 kg soli. Kolik <b>tun</b> mořské vody je třeba na <b>7 t</b> soli?","num":280,"u":"t","w":"1 t … 25 kg<br>x t … 7 000 kg (7 t převeď na kg!)<br>x = 7 000 : 25 = <b>280 t</b>"},
+  {"q":"5 kg jablek stojí 120 Kč. Kolik stojí 8 kg?","num":192,"u":"Kč","w":"5 kg … 120 Kč<br>8 kg … x<br>x = 120 · 8 : 5 = <b>192 Kč</b>"},
+  {"q":"12 sešitů stojí 180 Kč. Kolik stojí 20 sešitů?","num":300,"u":"Kč","w":"1 sešit = 15 Kč → 20 · 15 = <b>300 Kč</b>"},
+  {"q":"Kombajn sklidí 6 ha za 4 hodiny. Kolik hektarů sklidí za 10 hodin?","num":15,"u":"ha","w":"6 ha … 4 h<br>x ha … 10 h<br>x = 6 · 10 : 4 = <b>15 ha</b>"},
+  {"q":"Na 4 porce potřebuješ 300 g mouky. Kolik gramů mouky potřebuješ na 10 porcí?","num":750,"u":"g","w":"300 · 10 : 4 = <b>750 g</b>"},
+  {"q":"Auto spotřebuje 6,5 l na 100 km. Kolik litrů spotřebuje na 280 km?","num":18.2,"u":"l","w":"6,5 · 280 : 100 = <b>18,2 l</b>"},
+  {"q":"Vlak ujede 5 km za 8 minut. Kolik kilometrů ujede za <b>tři čtvrtě hodiny</b> při stálé rychlosti?","num":28.125,"u":"km","w":"Tři čtvrtě hodiny = <b>45 min</b>.<br>5 km … 8 min<br>x km … 45 min<br>x = 5 · 45 : 8 = <b>28,125 km</b>","tol":0.05},
+  {"q":"Ze 3/4 kg syrového masa zůstane po upečení 0,6 kg. Kolik kilogramů syrového masa je třeba na 25 porcí po 150 g upečeného masa?","num":4.6875,"u":"kg","w":"25 · 150 g = 3 750 g = <b>3,75 kg</b> upečeného.<br>0,75 kg syrového … 0,6 kg upečeného<br>x kg syrového … 3,75 kg upečeného<br>x = 0,75 · 3,75 : 0,6 = <b>4,6875 kg</b> (≈ 4,69 kg)","tol":0.02},
+  {"q":"Kolik minut je <b>tři čtvrtě hodiny</b>?","num":45,"u":"min","w":"3/4 · 60 = <b>45 min</b>."},
+  {"q":"Kolik kilogramů je 7 t?","num":7000,"u":"kg","w":"1 t = 1 000 kg → 7 · 1 000 = <b>7 000 kg</b>."},
+  {"q":"Čtyři malíři vymalují školu za 20 dní. Kolik malířů je třeba najmout, aby práce byla hotová za <b>15 dní</b>? (Lidé se zaokrouhlují nahoru.)","num":6,"u":"malířů","w":"4 malíři … 20 dní<br>x malířů … 15 dní<br>x = 4 · 20 : 15 = 5,33…<br>Nelze najmout 0,33 člověka, proto <b>6 malířů</b>.","tol":0},
+  {"q":"Šest traktorů zoře pole za 8 dní. Za kolik dní ho zoře <b>4 traktory</b>?","num":12,"u":"dní","w":"6 · 8 = 48 traktorodnů.<br>48 : 4 = <b>12 dní</b>."},
+  {"q":"Cyklista jede rychlostí 15 km/h a cesta mu trvá 2 hodiny. Za jak dlouho ji ujede při 20 km/h?","num":1.5,"u":"h","w":"Dráha = 15 · 2 = 30 km.<br>30 : 20 = <b>1,5 h</b>."},
+  {"q":"8 dělníků dokončí práci za 9 dní. Za kolik dní ji dokončí 6 dělníků?","num":12,"u":"dní","w":"8 · 9 = 72 → 72 : 6 = <b>12 dní</b>."},
+  {"q":"Jedno čerpadlo vyčerpá nádrž za 72 minut. Za kolik minut ji vyčerpají <b>dvě stejná</b> čerpadla?","num":36,"u":"min","w":"Dvakrát víc čerpadel → dvakrát kratší doba: <b>36 min</b>."},
+  {"q":"Kohout s průtokem 12 l/s naplní nádrž za 72 minut. Po <b>půl hodině</b> se otevře ještě jeden stejný kohout. <b>Za kolik minut od začátku</b> se nádrž naplní celkem?","num":51,"u":"min","w":"Jeden kohout by potřeboval ještě 72 − 30 = 42 min.<br>Dva kohouty → 42 : 2 = <b>21 min</b>.<br>Celkem 30 + 21 = <b>51 min</b>."},
+  {"q":"(Tatáž úloha, jen její druhá část.) Za kolik minut <b>po otevření druhého kohoutu</b> se nádrž dopustí?","num":21,"u":"min","w":"Zbývá práce na 42 minut jednoho kohoutu. Dva kohouty = <b>21 min</b>."},
+  {"q":"Šest traktorů zoře pole za 8 dní. Po <b>dvou dnech</b> se dva traktory porouchají. Za kolik dní <b>od té chvíle</b> pole dooře zbylé 4 traktory?","num":9,"u":"dní","w":"Za 2 dny se zoře 2/8 = 1/4 pole. Zbývá 3/4.<br>6 traktorů by zbytek zorali za 6 dní.<br>4 traktory: 6 · 6 : 4 = <b>9 dní</b>."},
+  {"q":"(Pokračování.) O kolik dní se <b>prodloužila</b> práce na poli oproti plánu 8 dní?","num":3,"u":"dny","w":"Skutečně 2 + 9 = 11 dní. Plán 8 dní. Rozdíl <b>3 dny</b>."},
+  {"q":"Jak se počítá <b>nepřímá</b> úměrnost?","o":["součet zůstává stejný","součin zůstává stejný","rozdíl zůstává stejný","podíl zůstává stejný"],"a":1,"w":"Nepřímá úměrnost: 4 · 20 = x · 15. Součin je stejný."},
+  {"q":"Jak se počítá <b>přímá</b> úměrnost?","o":["podíl (poměr) zůstává stejný","součin zůstává stejný","součet zůstává stejný","rozdíl zůstává stejný"],"a":0,"w":"Přímá úměrnost: 5 kg : 120 Kč = 8 kg : x. Poměr je stejný."},
+  {"q":"Při přímé úměrnosti: když se jedna veličina <b>zdvojnásobí</b>, druhá se…","o":["zůstane stejná","zdvojnásobí","zvětší o 2","zmenší na polovinu"],"a":1,"w":"Přímá: obě rostou stejně."},
+  {"q":"Při nepřímé úměrnosti: když se jedna veličina <b>zdvojnásobí</b>, druhá se…","o":["zmenší o 2","zmenší na polovinu","zůstane stejná","zdvojnásobí"],"a":1,"w":"Nepřímá: jedna roste, druhá klesá ve stejném poměru."},
+  {"q":"Co uděláš <b>jako první</b> při řešení trojčlenkou?","o":["rovnou násobím všechna čísla","nakreslím graf","zaokrouhlím","zapíšu dva řádky se stejnými jednotkami"],"a":3,"w":"Zápis: 1. řádek = známá dvojice, 2. řádek = hledané x a nová hodnota. Stejné jednotky pod sebou."}];
+
+var ROUND = 6;
+
+/* ===== ukládání ===== */
+var KEY="troj1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var S=load();
+if(!S.known){S.known={};}
+if(typeof S.fcId!=='number'){S.fcId=0;}
+if(!S.tab){S.tab='uc';}
+if(!S.quiz){S.quiz=null;}
+if(S.only===undefined){S.only=false;}
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0;var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function qText(q){return q.q||q.s;}
+
+/* ===== taby ===== */
+var TABS=["uc","fc","qz"];
+function showTab(t){
+  if(TABS.indexOf(t)<0){t="uc";}
+  TABS.forEach(function(x){document.getElementById(x).classList.toggle('on',x===t);});
+  [].forEach.call(document.querySelectorAll('#tabs button'),function(b){
+    b.classList.toggle('on',b.dataset.t===t);
+  });
+  S.tab=t; save(); window.scrollTo(0,0);
+}
+[].forEach.call(document.querySelectorAll('#tabs button'),function(b){
+  b.onclick=function(){showTab(b.dataset.t);};
+});
+
+function countKnown(){var n=0;for(var k in S.known){if(S.known[k]){n++;}}return n;}
+function badges(){
+  document.getElementById('bd-fc').textContent=countKnown()?countKnown()+'/'+FLASH.length:'';
+  var z=S.quiz;
+  document.getElementById('bd-qz').textContent=z?Math.min(z.i,z.order.length)+'/'+z.order.length:'';
+}
+
+/* ===== kartičky ===== */
+var deck=[], flip=false;
+function buildDeck(keep){
+  deck=[];
+  for(var i=0;i<FLASH.length;i++){ if(!S.only || !S.known[i]){deck.push(i);} }
+  if(keep===undefined || deck.indexOf(keep)<0){ S.fcId=deck.length?deck[0]:0; }
+  save();
+}
+function fcPos(){var p=deck.indexOf(S.fcId);return p<0?0:p;}
+function drawFC(){
+  var el=document.getElementById('fccard');
+  document.getElementById('fcknown').textContent='Umím '+countKnown()+' z '+FLASH.length;
+  if(!deck.length){
+    el.className='fc back';
+    el.innerHTML='Všechno označené jako „umím“. 🎉<small>Dej „Zobrazit všechny“, nebo jdi na kvíz.</small>';
+    document.getElementById('fcpos').textContent='';
+    badges(); return;
+  }
+  var pair=FLASH[S.fcId];
+  el.className='fc'+(flip?' back':'');
+  el.innerHTML='<div>'+(flip?pair[1]:pair[0])+'<small>'+(flip?'klikni pro otázku':'klikni pro odpověď')+'</small></div>';
+  document.getElementById('fcpos').textContent='Kartička '+(fcPos()+1)+' z '+deck.length+(S.known[S.fcId]?' · ✓ umím':'');
+  badges();
+}
+function fcMove(step){
+  if(!deck.length){return drawFC();}
+  var p=fcPos()+step;
+  if(p<0){p=deck.length-1;}
+  if(p>=deck.length){p=0;}
+  S.fcId=deck[p]; flip=false; save(); drawFC();
+}
+document.getElementById('fccard').onclick=function(){flip=!flip;drawFC();};
+document.getElementById('fccard').onkeydown=function(e){
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();flip=!flip;drawFC();}
+};
+document.getElementById('fcnext').onclick=function(){fcMove(1);};
+document.getElementById('fcprev').onclick=function(){fcMove(-1);};
+document.getElementById('fcyes').onclick=function(){
+  if(!deck.length){return;}
+  S.known[S.fcId]=true; save();
+  if(S.only){buildDeck(undefined);flip=false;drawFC();} else {fcMove(1);}
+};
+document.getElementById('fcno').onclick=function(){
+  if(!deck.length){return;}
+  S.known[S.fcId]=false; save(); fcMove(1);
+};
+document.getElementById('fconly').onclick=function(){
+  S.only=!S.only;
+  this.textContent=S.only?'Zobrazit všechny':'Jen co neumím';
+  buildDeck(S.fcId); flip=false; drawFC();
+};
+document.getElementById('fcreset').onclick=function(){
+  S.known={}; save(); buildDeck(S.fcId); drawFC();
+};
+
+/* ===== kvíz ===== */
+var box=document.getElementById('qbox'), pbar=document.getElementById('pbar'), dots=document.getElementById('dots');
+var answered=false;
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function parseNum(v){
+  v=String(v).replace(/ /g,' ').trim().replace(/,/g,'.');
+  var m=v.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if(m){return (+m[1])+(+m[2])/(+m[3]);}
+  v=v.replace(/\s+/g,'');
+  m=v.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if(m){return (+m[1])/(+m[2]);}
+  return /^-?\d+(\.\d+)?$/.test(v)?parseFloat(v):NaN;
+}
+function ansText(q){
+  if(q.o){return q.o[q.a];}
+  if(q.acc){return q.disp||q.acc[0];}
+  return q.disp||(String(q.num).replace('.',',')+(q.u?' '+q.u:''));
+}
+function newQuiz(ids){
+  S.quiz={order:shuffle(ids?ids.slice():Q.map(function(_,i){return i;})),i:0,score:0,wrong:[],res:[]};
+  save(); render();
+}
+function drawDots(){
+  var z=S.quiz, h='';
+  if(!z){dots.innerHTML='';return;}
+  for(var k=0;k<z.order.length;k++){
+    var c=z.res[k]===1?'d-ok':z.res[k]===0?'d-bad':(k===z.i?'d-now':'');
+    h+='<span class="'+c+'"></span>';
+  }
+  dots.innerHTML=h;
+  pbar.style.width=(z.i/z.order.length*100)+'%';
+}
+function render(){
+  var z=S.quiz;
+  if(!z){return newQuiz();}
+  drawDots(); badges();
+  if(z.i>=z.order.length){return finish();}
+  var q=Q[z.order[z.i]];
+  var kolo=Math.floor(z.i/ROUND)+1, kol=Math.ceil(z.order.length/ROUND);
+  var h='<div class="qn">Otázka '+(z.i+1)+'/'+z.order.length+' · kolo '+kolo+'/'+kol+' · správně '+z.score+'</div>';
+  h+='<div class="qt'+(q.sent?' sent':'')+'">'+q.q+'</div>';
+  if(q.o){
+    q.o.forEach(function(t,i){h+='<button class="opt" data-i="'+i+'">'+t+'</button>';});
+  } else {
+    h+='<div class="numrow"><input type="text" class="ans" id="ans" '+(q.num!==undefined?'inputmode="decimal" placeholder="číslo"':'placeholder="napiš odpověď"')+' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+(q.u?'<span class="unit">'+q.u+'</span>':'')+'</div>'
+      +'<div class="row"><button class="btn" id="chk">Zkontrolovat</button><button class="btn ghost" id="dk">Nevím</button></div>';
+  }
+  h+='<div id="fb"></div><div class="row"><button class="btn" id="go" hidden>Další ▸</button></div>';
+  box.innerHTML=h;
+  answered=false;
+  [].forEach.call(box.querySelectorAll('.opt'),function(b){
+    b.onclick=function(){ if(!answered){check(+b.dataset.i);} };
+  });
+  var inp=document.getElementById('ans');
+  if(inp){
+    document.getElementById('chk').onclick=function(){ if(!answered){checkTyped(false);} };
+    document.getElementById('dk').onclick=function(){ if(!answered){checkTyped(true);} };
+    inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); if(!answered){checkTyped(false);} else {next();} } };
+  }
+  document.getElementById('go').onclick=next;
+}
+function verdict(ok,q){
+  var z=S.quiz;
+  answered=true;
+  z.res[z.i]=ok?1:0;
+  if(ok){z.score++;}else{z.wrong.push(z.order[z.i]);}
+  save(); drawDots(); badges();
+  var fb=document.getElementById('fb');
+  fb.className='fb '+(ok?'ok':'bad');
+  fb.innerHTML='<b>'+(ok?'✅ Správně — ':'❌ Špatně — správně je ')+ansText(q)+'</b>'+q.w;
+  var go=document.getElementById('go');
+  go.hidden=false; go.focus();
+}
+function check(sel){
+  var z=S.quiz, q=Q[z.order[z.i]], ok=sel===q.a;
+  [].forEach.call(box.querySelectorAll('.opt'),function(b){
+    var i=+b.dataset.i;
+    if(i===q.a){b.classList.add('ok');}
+    else if(i===sel){b.classList.add('bad');}
+  });
+  verdict(ok,q);
+}
+function checkTyped(giveUp){
+  var z=S.quiz, q=Q[z.order[z.i]], inp=document.getElementById('ans'), raw=inp.value, ok=false;
+  if(!giveUp && raw.trim()===''){inp.focus();return;}
+  if(!giveUp){
+    if(q.num!==undefined){
+      var g=parseNum(raw), tol=q.tol!==undefined?q.tol:Math.abs(q.num)*0.005+1e-9;
+      ok=!isNaN(g)&&Math.abs(g-q.num)<=tol;
+    } else if(q.cs){
+      ok=q.acc.some(function(a){return raw.trim()===a;});
+    } else {
+      var v=norm(raw);
+      ok=v!==''&&q.acc.some(function(a){return norm(a)===v;});
+    }
+  }
+  inp.disabled=true;
+  document.getElementById('chk').disabled=true; document.getElementById('dk').disabled=true;
+  inp.classList.add(ok?'ok':'bad');
+  verdict(ok,q);
+}
+function next(){
+  var z=S.quiz;
+  z.i++; save();
+  if(z.i<z.order.length && z.i%ROUND===0){return breakScreen();}
+  render();
+}
+function breakScreen(){
+  var z=S.quiz;
+  drawDots();
+  var kolo=z.i/ROUND, kol=Math.ceil(z.order.length/ROUND), okv=0;
+  for(var i=z.i-ROUND;i<z.i;i++){if(z.res[i]===1){okv++;}}
+  box.innerHTML='<div class="qn">Pauza</div><h2 style="margin:0 0 4px">Kolo '+kolo+' z '+kol+' hotové</h2>'
+    +'<div class="score">'+okv+' / '+ROUND+'</div>'
+    +'<p>Zbývá '+(z.order.length-z.i)+' otázek. Můžeš pokračovat, nebo skončit — je to uložené.</p>'
+    +'<div class="row"><button class="btn" id="cont">Další kolo ▸</button>'
+    +'<button class="btn ghost" id="stop">Dost pro teď</button></div>';
+  document.getElementById('cont').onclick=render;
+  document.getElementById('stop').onclick=function(){
+    box.innerHTML='<div class="qn">Uloženo</div><h2 style="margin:0 0 4px">Máš to uložené</h2>'
+      +'<p>Až se vrátíš, naskočíš na otázku '+(z.i+1)+'.</p>'
+      +'<div class="row"><button class="btn" id="back">Pokračovat teď</button></div>';
+    document.getElementById('back').onclick=render;
+  };
+}
+function finish(){
+  var z=S.quiz;
+  pbar.style.width='100%';
+  var pct=Math.round(z.score/z.order.length*100);
+  var msg=pct===100?"Všechno správně. Jsi připravený.":pct>=80?"Dobré. Projeď si chyby dole.":pct>=50?"Půlka sedí. Vrať se na postup a příklady, pak „Jen chyby“.":"Projeď postup na 4 kroky a oba příklady, pak kvíz znovu.";
+  var h='<div class="qn">Hotovo</div><div class="score">'+z.score+' / '+z.order.length+' ('+pct+' %)</div><p>'+msg+'</p>';
+  if(z.wrong.length){
+    h+='<h3>Co ti nešlo:</h3><ul class="wrongs">';
+    z.wrong.forEach(function(id){
+      var q=Q[id];
+      h+='<li><span class="qt" style="display:block;margin:0 0 4px">'+q.q+'</span>→ <b>'+ansText(q)+'</b><br><span class="tag">'+q.w+'</span></li>';
+    });
+    h+='</ul>';
+  }
+  h+='<div class="row"><button class="btn" id="again">🔁 Celý kvíz znovu</button>';
+  if(z.wrong.length){h+='<button class="btn ghost" id="onlybad">Jen chyby ('+z.wrong.length+')</button>';}
+  h+='</div>';
+  box.innerHTML=h;
+  var bad=z.wrong.slice();
+  document.getElementById('again').onclick=function(){newQuiz();};
+  var ob=document.getElementById('onlybad');
+  if(ob){ob.onclick=function(){newQuiz(bad);};}
+  if(window.__tipbar){window.__tipbar.afterQuiz();}
+}
+document.getElementById('qreset').onclick=function(){newQuiz();};
+
+var mini=document.getElementById('mini');
+if(S.mini){mini.open=true;}
+mini.addEventListener('toggle',function(){S.mini=mini.open;save();});
+
+/* ===== start ===== */
+buildDeck(S.fcId);
+if(S.only){document.getElementById('fconly').textContent='Zobrazit všechny';}
+drawFC();
+render();
+badges();
+showTab(S.tab);
+
+/* ===== lišta s dobrovolným příspěvkem =====
+   Ukáže se JEDNOU po 45 s a pak už nikdy — volba se ukládá.
+   Jediná výjimka: po dokončení kvízu.
+   Během kvízu nevyskočí vůbec, aby nerušila. */
+(function(){
+  var bar=document.getElementById('tipbar');
+  if(!bar){return;}
+  var FIRST=45000, t=null, opened=false;
+
+  function quizOpen(){
+    var s=document.getElementById("qz");
+    return !!(s && s.classList.contains("on"));
+  }
+
+  function seen(){ try{ return !!S.tipSeen; }catch(e){ return false; } }
+  function markSeen(){ try{ S.tipSeen=true; save(); }catch(e){} }
+
+  function place(){
+    var nav=document.querySelector("nav"), o=0;
+    if(nav && getComputedStyle(nav).position==="fixed"){ o=Math.round(nav.getBoundingClientRect().height); }
+    bar.style.bottom = o ? o+"px" : "";
+  }
+  function show(){ if(opened){return;} resetLook(); place(); bar.hidden=false; }
+  function hide(){ bar.hidden=true; if(t){clearTimeout(t); t=null;} }
+
+  document.getElementById('tipbar-yes').onclick=function(){
+    opened=true; markSeen(); hide();
+    var tip=document.querySelector('.tip');
+    if(tip){ tip.scrollIntoView({block:'center'}); }
+  };
+  var txtEl=bar.querySelector('.tipbar-txt');
+  var btnEl=bar.querySelector('.tipbar-btns');
+  var byeEl=bar.querySelector('.tipbar-bye');
+  var byeT=null;
+
+  function resetLook(){
+    if(byeT){ clearTimeout(byeT); byeT=null; }
+    bar.classList.remove('bye');
+    if(byeEl){ byeEl.hidden=true; }
+    if(txtEl){ txtEl.hidden=false; }
+    if(btnEl){ btnEl.hidden=false; }
+  }
+
+  document.getElementById('tipbar-no').onclick=function(){
+    markSeen();
+    if(!byeEl){ hide(); return; }
+    txtEl.hidden=true; btnEl.hidden=true; byeEl.hidden=false;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce){ hide(); resetLook(); return; }
+    bar.classList.add('bye');
+    byeT=setTimeout(function(){ hide(); resetLook(); }, 3100);
+  };
+
+  function firstTry(){
+    if(seen() || opened){ return; }
+    if(quizOpen()){ t=setTimeout(firstTry, 20000); return; }
+    show();
+  }
+  if(!seen()){ t=setTimeout(firstTry, FIRST); }
+
+  window.addEventListener("resize", function(){ if(!bar.hidden){ place(); } });
+
+  window.__tipbar={
+    show:show, hide:hide, first:FIRST, seen:seen, isOff:function(){return opened;},
+    afterQuiz:function(){ if(opened){return;} setTimeout(show, 600); }
+  };
+})();
+</script>
+</body>
+</html>
