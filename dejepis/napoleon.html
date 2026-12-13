@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dějepis — Napoleon (život, bitvy, Vídeňský kongres)</title>
+<style>
+  :root{
+    --bg:#11131a; --panel:#181b24; --panel2:#1f2330; --line:#2b3040;
+    --text:#e8eaf0; --dim:#9aa2b5; --accent:#e0a33e; --accent2:#c0552f;
+    --ok:#3fb27f; --bad:#e05252; --warn:#e0b04e;
+    --radius:14px; --tap:48px; --navh:62px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);overflow-wrap:break-word;
+    font:16px/1.6 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    padding:0 16px calc(var(--navh) + 26px + env(safe-area-inset-bottom));}
+  @media(min-width:760px){body{padding-bottom:60px}}
+  .wrap{max-width:820px;margin:0 auto}
+
+  header{padding:16px 0 4px}
+  h1{font-size:clamp(20px,5.2vw,28px);margin:0;letter-spacing:-.3px;line-height:1.15}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--dim);margin:6px 0 0;font-size:13px}
+  .byline{margin:2px 0 10px;font-size:13px;color:var(--dim)}
+  .byline a{color:var(--accent)}
+  .byline b{color:var(--text)}
+
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(3,1fr);
+    background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{min-height:var(--navh);border:0;background:transparent;color:var(--dim);font:inherit;
+    font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;cursor:pointer;padding:6px 2px}
+  nav .ic{font-size:19px;line-height:1}
+  nav button.on{color:var(--accent)}
+  nav .bd{font-size:10px;min-height:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+  nav button.on .bd{color:var(--accent)}
+  @media(min-width:760px){
+    nav{position:sticky;top:0;bottom:auto;display:flex;gap:8px;background:var(--bg);
+      border-top:0;border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:8px}
+    nav button{min-height:46px;flex-direction:row;gap:8px;font-size:15px;padding:0 16px;
+      border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+    nav button.on{background:#2a2210;border-color:var(--accent)}
+    nav .bd{font-size:12px}
+  }
+  main{padding-top:14px}
+  section{display:none} section.on{display:block}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;margin-bottom:14px}
+  @media(max-width:520px){.card{padding:16px 14px}}
+  .card h2{margin:0 0 12px;font-size:18px;color:var(--accent)}
+  .card h3{margin:16px 0 6px;font-size:15px;color:#fff}
+  p{margin:8px 0}
+  ul{margin:6px 0;padding-left:20px} li{margin:5px 0}
+  .key{color:var(--accent);font-weight:600}
+  .note{font-size:13px;color:var(--dim);border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+  .tag{font-size:12px;color:var(--dim)}
+
+  details.mini{background:#2a2210;border:1px solid var(--accent);border-radius:var(--radius);
+    margin-bottom:14px;padding:0;overflow:hidden}
+  details.mini>summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;
+    gap:8px;padding:12px 18px;font-size:17px;font-weight:600}
+  details.mini>summary::-webkit-details-marker{display:none}
+  details.mini>summary::after{content:"rozbalit";margin-left:auto;font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--accent)}
+  details.mini[open]>summary::after{content:"sbalit"}
+  details.mini ol{margin:0;padding:0 18px 18px 38px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+  thead th{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+  tbody tr:last-child td{border-bottom:none}
+  td b{color:var(--accent)}
+  table.wrapcell td,table.wrapcell th{white-space:normal}
+  .num{width:26px;color:var(--dim);font-variant-numeric:tabular-nums}
+
+  ol.steps{margin:6px 0;padding-left:22px}
+  ol.steps li{margin:12px 0}
+
+  /* schéma souvětí */
+  .sch{display:flex;align-items:center;justify-content:center;margin:12px 0 6px;
+    padding:2px 0;overflow-x:auto}
+  .sb{flex:none;min-height:52px;min-width:96px;max-width:190px;padding:8px 10px;border:2px solid var(--accent);
+    border-radius:10px;background:#2a2210;display:flex;flex-direction:column;justify-content:center;
+    text-align:center;font-size:13.5px;font-weight:700;line-height:1.25}
+  .sb small{display:block;font-weight:400;color:var(--dim);font-size:11px;margin-top:3px}
+  .sb.vv{border-color:var(--warn);background:#2a2412}
+  .lk{position:relative;flex:1 1 70px;min-width:64px;height:52px}
+  .lk::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--dim);opacity:.55}
+  .lk i{position:absolute;left:50%;top:1px;transform:translateX(-50%);font-style:normal;font-size:10.5px;
+    color:var(--dim);background:var(--panel);padding:0 4px;white-space:nowrap}
+  .sch.v{flex-direction:column}
+  .sch.v .lk{width:100%;flex:none;height:40px;min-width:0}
+  .sch.v .lk::after{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .sch.v .lk i{left:calc(50% + 6px);top:50%;transform:translateY(-50%)}
+  .cap{font-size:12.5px;color:var(--dim);margin:0 0 14px;text-align:center}
+
+  .fcbar{display:flex;gap:14px;margin-bottom:10px;color:var(--dim);font-size:13.5px;flex-wrap:wrap}
+  .fc{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+    min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:26px;cursor:pointer;font-size:19px;user-select:none}
+  .fc small{display:block;color:var(--dim);font-size:12px;margin-top:14px}
+  .fc.back{background:#2a2210;border-color:var(--accent2);font-size:17px}
+
+  .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  button.btn{background:var(--accent);color:#1a1305;border:0;min-height:var(--tap);padding:10px 20px;
+    border-radius:11px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  button.btn.big{flex:1 1 44%}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button.small{min-height:40px;padding:6px 13px;font-size:13.5px}
+
+  .bar{height:7px;background:var(--panel2);border-radius:999px;overflow:hidden;margin-bottom:8px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0}
+  .dots{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+  .dots span{width:9px;height:9px;border-radius:50%;background:var(--panel2);border:1px solid var(--line)}
+  .dots span.d-ok{background:var(--ok);border-color:var(--ok)}
+  .dots span.d-bad{background:var(--bad);border-color:var(--bad)}
+  .dots span.d-now{background:var(--accent);border-color:var(--accent)}
+  .qn{color:var(--dim);font-size:13px;margin-bottom:6px}
+  .qt{font-size:18px;margin-bottom:14px;line-height:1.45}
+  .qt.sent{font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;
+    padding:12px 14px}
+  .qt b{color:var(--accent)}
+  .opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);
+    color:var(--text);min-height:var(--tap);padding:12px 14px;border-radius:11px;margin-bottom:8px;
+    cursor:pointer;font:inherit;font-size:16px}
+  .opt:hover{border-color:var(--accent)}
+  .opt.sel{border-color:var(--accent);background:#2a2210}
+  .opt.ok{border-color:var(--ok);background:#11291f}
+  .opt.bad{border-color:var(--bad);background:#31161a}
+  .fb{margin-top:14px;padding:12px 14px;border-radius:11px;font-size:15px}
+  .fb.ok{background:#11291f;border:1px solid var(--ok)}
+  .fb.bad{background:#31161a;border:1px solid var(--bad)}
+  .fb>b:first-child{display:block;margin-bottom:4px}
+  .score{font-size:40px;font-weight:700;color:var(--accent);margin:8px 0}
+  .wrongs li{margin:10px 0}
+  .saved{font-size:12px;color:var(--dim);margin-top:14px}
+
+  details.help{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 0 4px;overflow:hidden}
+  details.help>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;
+    padding:10px 15px;font-size:15px;font-weight:600}
+  details.help>summary::-webkit-details-marker{display:none}
+  details.help>summary::after{content:"+";margin-left:auto;color:var(--accent);font-size:19px}
+  details.help[open]>summary::after{content:"–"}
+  details.help ol,details.help ul{margin:0;padding:0 15px 4px 36px;font-size:14.5px}
+  details.help p{margin:4px 15px 14px;font-size:14.5px;color:var(--dim)}
+
+  .tipbar{position:fixed;left:0;right:0;z-index:70;background:var(--panel);
+    border-top:1px solid var(--accent);padding:11px 16px;
+    bottom:0;padding-bottom:calc(11px + env(safe-area-inset-bottom, 0px))}
+  .tipbar-in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .tipbar-txt{flex:1;min-width:170px;font-size:13.5px;color:var(--dim);line-height:1.45}
+  .tipbar-txt b{color:var(--text)}
+  .tipbar-btns{display:flex;gap:8px;flex:none}
+  .tipbar{transition:opacity 3s linear}
+  .tipbar.bye{opacity:0;pointer-events:none}
+  .tipbar-bye{flex:1;text-align:center;font-size:16px;padding:6px 0}
+  .tipbar [hidden]{display:none!important}
+  @media (prefers-reduced-motion: reduce){ .tipbar{transition:none} }
+
+  section.faq{display:block;margin-top:26px}
+  .faq h2{font-size:17px;margin:0 0 10px;color:var(--accent)}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+  .faq summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;
+    padding:11px 15px;font-size:15px;font-weight:600;color:var(--text)}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";margin-left:auto;color:var(--accent);font-size:19px;line-height:1}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq .fa{padding:0 15px 15px;font-size:14.5px;color:var(--dim);line-height:1.6}
+  .faq .fa b{color:var(--text)}
+
+  section.tip{display:flex;align-items:center;gap:15px;margin-top:26px;padding:15px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+  .tip img{flex:none;width:108px;height:108px;background:#fff;border-radius:8px;padding:4px}
+  .tip b{display:block;font-size:15px;margin-bottom:4px}
+  .tip p{font-size:13.5px;color:var(--dim);margin:0 0 6px}
+  .tip .acc{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;
+    -webkit-user-select:all;user-select:all}
+  @media(max-width:439px){section.tip{gap:12px;padding:13px}.tip img{width:94px;height:94px}}
+
+  @media (prefers-reduced-motion: no-preference){.bar i{transition:width .2s linear}}
+
+  .author{margin:26px 0 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  section.author{display:block}
+  .author h2{margin:0 0 8px;font-size:17px;color:var(--accent)}
+  .author p{margin:0 0 12px;font-size:14.5px;line-height:1.6;color:var(--dim)}
+  .author .links{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+  .author .links a{display:flex;align-items:center;gap:7px;min-height:48px;padding:0 14px;
+    border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--dim);
+    text-decoration:none;font-size:14px}
+  .author .links b{color:var(--text);font-weight:800;word-break:break-all}
+
+  .numrow{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+  input.ans{flex:1;min-width:0;min-height:var(--tap);padding:10px 14px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font:inherit;font-size:17px}
+  input.ans:focus{outline:2px solid var(--accent);outline-offset:1px}
+  input.ans.ok{border-color:var(--ok)} input.ans.bad{border-color:var(--bad)}
+  .unit{color:var(--dim);font-size:15px;white-space:nowrap}
+  .sym{font-size:26px;font-weight:800;color:var(--accent);letter-spacing:.5px}
+  table.el td,table.el th{white-space:normal}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+  .grid3 div{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:8px 12px;display:flex;gap:10px;align-items:baseline}
+  .grid3 b{font-size:22px;color:var(--accent);min-width:34px}
+  .grid3 span{font-size:15px}
+  .eq{font-size:17px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 14px;margin:8px 0;line-height:1.7}
+  .tl{list-style:none;margin:8px 0;padding:0;border-left:3px solid var(--accent2)}
+  .tl li{margin:0;padding:8px 0 8px 14px;display:flex;gap:12px;align-items:baseline}
+  .tl .yr{flex:none;min-width:58px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+  .eight{counter-reset:e;list-style:none;margin:8px 0;padding:0}
+  .eight li{counter-increment:e;position:relative;padding:10px 12px 10px 46px;margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:11px}
+  .eight li::before{content:counter(e);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--btn,#111);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+  :root{--btn:#1a1305}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Dějepis — <span>Napoleon</span></h1>
+    <p class="byline"><a href="#autor">sítě dole</a></p>
+    <p class="sub">8 pojmů o životě · bitvy · Vídeňský kongres · postup se ukládá</p>
+  </header>
+
+  <nav id="tabs">
+    <button data-t="uc"><span class="ic">📖</span><span>Tahák</span><span class="bd"></span></button>
+    <button data-t="fc"><span class="ic">🃏</span><span>Kartičky</span><span class="bd" id="bd-fc"></span></button>
+    <button data-t="qz"><span class="ic">✅</span><span>Kvíz</span><span class="bd" id="bd-qz"></span></button>
+  </nav>
+
+  <main>
+
+  <!-- ==================== TAHÁK ==================== -->
+  <section id="uc">
+    <details class="mini" id="mini">
+      <summary>Minimum na test — 8 pojmů</summary>
+      <ol>
+        <li><span class="key">1769 Korsika</span> (narození) → vojenská škola → <span class="key">1799 převrat</span> (první konzul) → <span class="key">1804 císař</span>.</li>
+        <li>Vítězství: <span class="key">Slavkov 1805</span>, Jena 1806, Wagram 1809. Porážky: <span class="key">Rusko 1812</span>, Lipsko 1813.</li>
+        <li><span class="key">Elba 1814</span> → Sto dní → <span class="key">Waterloo 1815</span>.</li>
+        <li>Konec: <span class="key">Svatá Helena</span>, zemřel 5. 5. 1821.</li>
+      </ol>
+    </details>
+
+
+    <div class="card">
+      <h2>8 pojmů o Napoleonově životě</h2>
+      <ol class="eight">
+        <li><b>1769 Korsika</b> — narození (Ajaccio).</li>
+        <li><b>Vojenská škola</b> — důstojník, později generál.</li>
+        <li><b>1799 převrat</b> — první konzul.</li>
+        <li><b>1804 císař</b> — korunovace v Paříži.</li>
+        <li><b>Vítězné bitvy</b> — Slavkov 1805, Jena 1806, Wagram 1809.</li>
+        <li><b>1812 Rusko</b> — porážka.</li>
+        <li><b>1813 Lipsko → Elba → Waterloo 1815</b> — konec vlády.</li>
+        <li><b>Svatá Helena</b> — tam zemřel 5. 5. 1821.</li>
+      </ol>
+      <div class="note">Pořadí odpovídá životu. Poslední pojem: <b>kde zemřel</b>.</div>
+    </div>
+
+    <div class="card">
+      <h2>Časová osa</h2>
+      <ul class="tl">
+        <li><span class="yr">1769</span><span>narození na Korsice</span></li>
+        <li><span class="yr">1796</span><span>sňatek s Josefínou</span></li>
+        <li><span class="yr">1798–1801</span><span>tažení do Egypta</span></li>
+        <li><span class="yr">1799</span><span>státní převrat, první konzul</span></li>
+        <li><span class="yr">1804</span><span>císař · vzniklo Rakouské císařství</span></li>
+        <li><span class="yr">1805</span><span>Trafalgar (Nelson vyhrál) · Slavkov (Napoleon vyhrál)</span></li>
+        <li><span class="yr">1806</span><span>Jena a Auerstedt (porážka Pruska) · zanikla Svatá říše římská</span></li>
+        <li><span class="yr">1809</span><span>Wagram (Rakousko poraženo)</span></li>
+        <li><span class="yr">1810</span><span>sňatek s Marií Luisou Rakouskou</span></li>
+        <li><span class="yr">1812</span><span>tažení do Ruska, porážka</span></li>
+        <li><span class="yr">1813</span><span>Lipsko, Bitva národů, porážka</span></li>
+        <li><span class="yr">1814</span><span>Elba · Vídeňský kongres začíná</span></li>
+        <li><span class="yr">1815</span><span>Sto dní · Waterloo · Svatá Helena</span></li>
+        <li><span class="yr">1821</span><span>smrt na Svaté Heleně</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Bitvy — kdo proti komu</h2>
+      <div class="tablewrap">
+        <table class="wrapcell">
+          <thead><tr><th>Rok</th><th>Bitva</th><th>Výsledek</th></tr></thead>
+          <tbody>
+            <tr><td>1805</td><td>Trafalgar</td><td>Francie a Španělsko × Británie. <b>Vyhrál Nelson.</b></td></tr>
+            <tr><td>1805</td><td>Slavkov</td><td>Napoleon × Rakousko a Rusko. <b>Vyhrál Napoleon.</b> „Bitva tří císařů“.</td></tr>
+            <tr><td>1806</td><td>Jena, Auerstedt</td><td>Napoleon × Prusko. <b>Vyhrál Napoleon.</b></td></tr>
+            <tr><td>1809</td><td>Wagram</td><td>Francie × Rakousko. <b>Vyhrál Napoleon.</b></td></tr>
+            <tr><td>1812</td><td>tažení do Ruska</td><td><b>Porážka.</b> Rusové ustupovali a ničili zásoby.</td></tr>
+            <tr><td>1813</td><td>Lipsko</td><td>„Bitva národů“, krvavá a dlouhá. <b>Porážka.</b></td></tr>
+            <tr><td>1815</td><td>Waterloo</td><td><b>Definitivní porážka.</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Robespierre — před Napoleonem</h2>
+      <ul>
+        <li>Maximilien <b>Robespierre</b> z Arrasu.</li>
+        <li>Právník, poslanec <b>třetího stavu</b>.</li>
+        <li>Radikální klub <b>jakobínů</b>, Výbor pro veřejné blaho.</li>
+        <li>Rozpoutal <b>jakobínský teror</b>.</li>
+        <li><b>Popraven 1794.</b> Poměry se po jeho smrti uklidnily.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Vídeňský kongres 1814–1815</h2>
+      <ul>
+        <li>Vedl ho <b>Metternich</b> (Rakousko).</li>
+        <li>Sešly se <b>stovky lidí</b> z celé Evropy.</li>
+        <li>Cíl: <b>zabezpečit mír</b>.</li>
+        <li><b>Francie</b> zpět do hranic z roku <b>1792</b>.</li>
+        <li><b>Restaurace</b>: návrat Bourbonů a dalších rodů na trůny.</li>
+        <li>1815: <b>Svatá aliance</b> (Rusko, Rakousko, Prusko).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Ověřeno — kde to bývá nepřesné</h2>
+      <ul>
+        <li><b>Do testu:</b> Napoleon zemřel 1821 na Svaté Heleně. <b>Jak to bylo:</b> příčina smrti je nejspíš rakovina žaludku. Teorie o otrávení arsenem se nepotvrdila.</li>
+        <li><b>Do testu:</b> Napoleon byl malý. <b>Jak to bylo:</b> měřil kolem 168–169 cm, což byla tehdy běžná výška. Mýtus vznikl z rozdílu starých francouzských a britských palců a z karikatur.</li>
+        <li><b>Do testu:</b> Rusko porazila zima. <b>Jak to bylo:</b> armáda se rozpadala už v létě hladem, nemocemi a dlouhým ústupem.</li>
+        <li><b>Lipsko:</b> bitva trvala 16.–19. 10. 1813, tedy čtyři dny. Často se říká „tři dny“.</li>
+        <li><b>Egypt:</b> výprava trvala 1798–1801, ale Napoleon odjel už 1799.</li>
+        <li><b>Francie po Kongresu:</b> první pařížský mír (1814) vrátil hranice z 1792. Po Sto dnech byl mír 1815 pro Francii o něco tvrdší.</li>
+        <li><b>Rok 1804 a 1806:</b> Rakouské císařství vzniklo 1804, Svatá říše římská zanikla 1806.</li>
+      </ul>
+      <div class="note">Čísla a data jsou z encyklopedických zdrojů (např. Wikipedie, Britannica). Kde se běžně uváděné údaje liší, jsou obě verze v kartě.</div>
+    </div>
+  </section>
+
+  <!-- ==================== KARTIČKY ==================== -->
+  <section id="fc">
+    <div class="fcbar"><span id="fcpos"></span><span id="fcknown"></span></div>
+    <div class="fc" id="fccard" tabindex="0" role="button"></div>
+    <div class="row">
+      <button class="btn big" id="fcyes">✓ Umím</button>
+      <button class="btn ghost big" id="fcno">✗ Ještě ne</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost small" id="fcprev">◂ Zpět</button>
+      <button class="btn ghost small" id="fcnext">Přeskočit ▸</button>
+      <button class="btn ghost small" id="fconly">Jen co neumím</button>
+      <button class="btn ghost small" id="fcreset">Vynulovat značky</button>
+    </div>
+    <p class="saved">Značky se ukládají. Zavři to kdykoli, vrátíš se na stejnou kartičku.</p>
+  </section>
+
+  <!-- ==================== KVÍZ ==================== -->
+  <section id="qz">
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="dots" id="dots"></div>
+    <div class="card" id="qbox"></div>
+    <details class="help">
+      <summary>Nápověda — pořadí života</summary>
+      <ol>
+        <li>1769 Korsika</li>
+        <li>vojenská škola</li>
+        <li>1799 převrat</li>
+        <li>1804 císař</li>
+        <li>Slavkov 1805 …</li>
+        <li>1812 Rusko</li>
+        <li>1813 Lipsko → Elba → Waterloo 1815</li>
+        <li>Svatá Helena 1821</li>
+      </ol>
+    </details>
+    <div class="row"><button class="btn ghost small" id="qreset">↺ Začít kvíz od začátku</button></div>
+    <p class="saved">Kvíz jede po kolech po 6 otázkách. Po každém kole je pauza a postup je uložený.</p>
+  </section>
+
+  </main>
+
+  <section class="author" id="autor">
+    <h2>Kdo to udělal</h2>
+    <p>Tenhle materiál jsem napsal a naprogramoval já, sám. Není to práce nikoho jiného. Když ho posíláš dál, nech ho celý i s tímhle blokem.</p>
+    <ul class="links"><li><a href="https://www.tiktok.com/@waffleninja7" target="_blank" rel="noopener noreferrer"><span>TikTok</span> <b>@waffleninja7</b></a></li><li><a href="https://t.me/TheWaffleNinja" target="_blank" rel="noopener noreferrer"><span>Telegram</span> <b>@TheWaffleNinja</b></a></li><li><a href="https://www.instagram.com/angel_dust.mp4/" target="_blank" rel="noopener noreferrer"><span>Instagram</span> <b>angel_dust.mp4</b></a></li></ul>
+  </section>
+
+  <section class="faq">
+    <h2>Časté otázky</h2>
+    <details>
+      <summary>Musím zaplatit, abych to mohl použít?</summary>
+      <div class="fa">Ne. Všechno je odemčené, nic se neschovává za platbu. QR kód dole je dobrovolný.</div>
+    </details>
+    <details>
+      $1Protože to zabralo čas, který jsi nemusel obětovat ty. Je tady <b>8 pojmů</b>, časová osa, <b>26 kartiček</b> a <b>49 otázek</b> s vysvětlením u každé. Když ti to ušetří hodinu, dvacka je slušný kurz.$2
+    </details>
+    <details>
+      <summary>Zaručuje mi to dobrou známku?</summary>
+      <div class="fa"><b>Ne.</b> Tohle nikdy tvrdit nebudu. Materiál je sestavený podle běžného učiva. Když se zeptáš na něco jiného, tady to nenajdeš. Není to oficiální materiál. Ber to jako pomůcku navíc, ne jako náhradu učení.</div>
+    </details>
+    <details>
+      $1Data a jména jsem porovnal s encyklopedickými zdroji (např. Wikipedie). Kde se běžně uváděná verze rozchází se skutečností (výška, příčina smrti, zima v Rusku, délka bitvy u Lipska), je to v kartě <b>„Ověřeno“</b>. Když přesto chybu najdeš, napiš mi a opravím ji.$2
+    </details>
+    <details>
+      <summary>Můžu to poslat dál?</summary>
+      <div class="fa">Jo. Komukoliv. Je to jeden soubor, funguje i bez internetu.</div>
+    </details>
+    <details>
+      <summary>Kam ty peníze jdou?</summary>
+      <div class="fa">Na nástroje, kterými to dělám, a na čas, který v tom strávím. Za každý předmět je v QR kódu jiná zpráva, takže vím, co lidem reálně pomáhá, a podle toho dělám další.</div>
+    </details>
+  </section>
+
+  <section class="tip">
+    <img src="data:image/png;base64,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" alt="QR kód pro platbu 20 Kč na účet 300369512/0300" width="108" height="108">
+    <div>
+      <b>Kdyby chtěl někdo přihodit na kafe</b>
+      <p>Dělal jsem to hlavně pro sebe, tak si to klidně vezmi. Naskenuj QR bankovní aplikací — částka <b>20 Kč</b> se vyplní sama. Nemusí nikdo, funguje to všem stejně.</p>
+      <span class="acc">300369512 / 0300 · 20 Kč</span>
+    </div>
+  </section>
+
+</div>
+
+  <div class="tipbar" id="tipbar" hidden role="region" aria-label="Dobrovolný příspěvek">
+    <div class="tipbar-in">
+      <span class="tipbar-txt"><b>Pomohlo ti to?</b> Dobrovolný příspěvek 20 Kč. Nemusíš, funguje to všem stejně.</span>
+      <span class="tipbar-btns">
+        <button type="button" class="btn small" id="tipbar-yes">Ukázat QR</button>
+        <button type="button" class="btn ghost small" id="tipbar-no">Teď ne</button>
+      </span>
+        <span class="tipbar-bye" hidden>oka.... 😓</span>
+    </div>
+  </div>
+
+<script>
+/* ===== kartičky ===== */
+var FLASH = [
+  ["8 pojmů o Napoleonovi — 1","<b>1769 Korsika</b><br>Narozen v Ajacciu."],
+  ["8 pojmů — 2","<b>Vojenská škola</b><br>Důstojník dělostřelectva, později generál."],
+  ["8 pojmů — 3","<b>1799 převrat</b><br>První konzul."],
+  ["8 pojmů — 4","<b>1804 císař</b><br>Korunovace v Paříži. Zákoník Code civil."],
+  ["8 pojmů — 5","<b>Vítězné bitvy</b><br>Slavkov 1805 · Jena 1806 · Wagram 1809."],
+  ["8 pojmů — 6","<b>1812 Rusko</b><br>Tažení skončilo porážkou."],
+  ["8 pojmů — 7","<b>1813 Lipsko → Elba → Sto dní → Waterloo 1815</b>"],
+  ["8 pojmů — 8","<b>Svatá Helena</b><br>Tam zemřel 5. 5. 1821."],
+  ["1769 → ?","Narození Napoleona na <b>Korsice</b>."],
+  ["1799 → ?","Státní převrat. Napoleon první konzul."],
+  ["1804 → ?","Korunovace císařem. Vzniklo i <b>Rakouské císařství</b>."],
+  ["1805 — dvě události","<b>Trafalgar</b> (21. 10., Nelson vyhrál)<br><b>Slavkov</b> (2. 12., Bitva tří císařů, Napoleon vyhrál)"],
+  ["1806","<b>Jena a Auerstedt</b>: Napoleon porazil Prusko.<br>Zanikla <b>Svatá říše římská</b>."],
+  ["1809","<b>Wagram</b>: Francie proti Rakousku, Napoleon vyhrál."],
+  ["1812","<b>Tažení do Ruska</b>: Rusové ustupovali, armáda se rozpadla. Napoleon prohrál."],
+  ["1813","<b>Lipsko</b>, „Bitva národů“. Napoleon prohrál."],
+  ["1814","Napoleon na <b>Elbě</b>. Začíná Vídeňský kongres."],
+  ["1815","Návrat z Elby · <b>Sto dní</b> · <b>Waterloo</b> (18. 6.) · Svatá Helena."],
+  ["1821","Napoleon umírá na <b>Svaté Heleně</b> (5. 5.)."],
+  ["Kdo byl Metternich?","Rakouský ministr zahraničí.<br>Vedl <b>Vídeňský kongres</b> (1814–1815)."],
+  ["Cíl Vídeňského kongresu","Zabezpečit mír, <b>Francie do hranic z roku 1792</b>, restaurace Bourbonů a dalších rodů."],
+  ["Svatá aliance (1815)","Rusko · Rakousko · Prusko."],
+  ["Elba × Svatá Helena","<b>Elba</b> = první vyhnanství (1814), u Itálie.<br><b>Svatá Helena</b> = poslední (1815–1821), Atlantik."],
+  ["Manželky","<b>Josefína</b> (sňatek 1796) a <b>Marie Luisa Rakouská</b> (1810)."],
+  ["Robespierre","Právník z Arrasu, poslanec třetího stavu, jakobín, Výbor pro veřejné blaho. <b>Popraven 1794.</b>"],
+  ["Jakobínský teror","Násilí proti odpůrcům revoluce. Po Robespierrově popravě se poměry uklidnily."]];
+
+/* ===== kvíz =====
+   q = otázka, o = možnosti, a = index správné, w = vysvětlení
+   sent = věta (zvýrazní se) */
+var Q = [
+  {"q":"Kde se Napoleon narodil?","o":["na Maltě","v Paříži","v Itálii (v Římě)","na Korsice"],"a":3,"w":"Narodil se 1769 v Ajacciu na Korsice. Korsika patřila Francii od roku 1768."},
+  {"q":"V kterém roce se Napoleon narodil?","acc":["1769"],"w":"Narodil se 15. 8. 1769."},
+  {"q":"Co Napoleon studoval?","o":["práva","vojenskou školu","teologii","medicínu"],"a":1,"w":"Vojenská škola → dělostřelecký důstojník."},
+  {"q":"Co se stalo v roce 1799?","o":["Napoleonův státní převrat, stal se prvním konzulem","bitva u Slavkova","bitva u Waterloo","Napoleon se stal císařem"],"a":0,"w":"9. 11. 1799 (18. brumaire) převzal moc jako první konzul."},
+  {"q":"V kterém roce se Napoleon nechal korunovat císařem?","acc":["1804"],"w":"Korunovace císařem Francouzů: 2. 12. 1804 v Paříži."},
+  {"q":"Která událost patří k letům 1798–1801?","o":["bitva u Lipska","tažení do Ruska","tažení do Egypta","Vídeňský kongres"],"a":2,"w":"Napoleon odjel z Egypta už 1799, francouzská armáda tam zůstala do 1801."},
+  {"q":"Jak se jmenovaly Napoleonovy manželky?","o":["Marie Terezie a Marie Luisa","Marie Antoinetta a Josefína","Josefína a Marie Luisa Rakouská","Josefína a Kateřina Veliká"],"a":2,"w":"Josefína de Beauharnais (sňatek 1796) a Marie Luisa Rakouská (1810, dcera císaře Františka)."},
+  {"q":"Kdo byla Marie Luisa Rakouská?","o":["Napoleonova druhá manželka","jeho sestra","jeho první manželka","jeho matka"],"a":0,"w":"Dcera císaře Františka I. Rakouského, manželka od roku 1810."},
+  {"q":"Jak se Napoleon stal vládcem Francie?","o":["státním převratem 1799","vítězstvím ve Slavkově","dědictvím po králi","volbou ve městě Arras"],"a":0,"w":"Státní převrat v listopadu 1799, pak první konzul."},
+  {"q":"V kterém roce byla bitva u Trafalgaru?","acc":["1805"],"w":"Trafalgar: 21. 10. 1805, vyhrál admirál Nelson."},
+  {"q":"Kdo zvítězil u Trafalgaru?","o":["Rusko","Velká Británie (admirál Nelson)","Francie","Španělsko"],"a":1,"w":"Britové zničili francouzsko-španělskou flotilu → Británie zůstala námořní velmocí."},
+  {"q":"Co znamenal Trafalgar pro Napoleona?","o":["neměl šanci napadnout Británii po moři","dostal Egypt","začala válka s Ruskem","vyhrál, ale ztratil císařskou korunu"],"a":0,"w":"Napoleon nedobyl Británii. Rozhodoval se proti ní jiným způsobem (kontinentální blokáda)."},
+  {"q":"V kterém roce byla bitva u Slavkova?","acc":["1805"],"w":"Slavkov: 2. 12. 1805."},
+  {"q":"Proč se bitva u Slavkova nazývá <b>Bitva tří císařů</b>?","o":["padli tam tři králové","byli tam tři francouzští císaři","bojovalo tam Francie, Anglie a Rusko","bojovali Napoleon, ruský car a rakouský císař"],"a":3,"w":"Napoleon proti spojeným Rusům a Rakušanům. Napoleon vyhrál."},
+  {"q":"Kdo zvítězil v bitvě u Slavkova?","o":["Velká Británie","Prusko","Napoleon","Rakousko a Rusko"],"a":2,"w":"Napoleonovo vítězství nad spojenými armádami (Rakousko, Rusko)."},
+  {"q":"Kdo byl poražen v bitvě u Jeny a Auerstedtu (1806)?","o":["Prusko","Rusko","Velká Británie","Rakousko"],"a":0,"w":"14. 10. 1806: Napoleon porazil Prusko."},
+  {"q":"Které státy bojovaly u Wagramu (1809)?","o":["Francie proti Prusku","Rakousko proti Rusku","Francie proti Rusku","Francie proti Rakousku"],"a":3,"w":"Napoleonovo vítězství nad Rakouskem."},
+  {"q":"V kterém roce byla bitva u Wagramu?","acc":["1809"],"w":"Wagram: 5.–6. 7. 1809."},
+  {"q":"V kterém roce byla bitva u Jeny a Auerstedtu?","acc":["1806"],"w":"14. 10. 1806."},
+  {"q":"V kterém roce táhl Napoleon do Ruska?","acc":["1812"],"w":"Tažení do Ruska 1812."},
+  {"q":"Proč Napoleon v Rusku prohrál?","o":["ruští generálové se vyhýbali bitvě, armáda trpěla hladem a nemocemi","Rusko mu předalo veškerý majetek","dostal se do vězení ještě před bitvou","Rusové mu vzali Paříž"],"a":0,"w":"Rusové ustupovali a ničili zásoby. Napoleonova armáda se rozpadla. Nebyla to jen zima."},
+  {"q":"Jak se nazývá bitva u Lipska 1813?","o":["Bitva národů","Bitva u Moskvy","Bitva tří císařů","Bitva u pyramid"],"a":0,"w":"Lipsko: 16.–19. 10. 1813. Napoleon prohrál."},
+  {"q":"V kterém roce byla bitva u Lipska?","acc":["1813"],"w":"Lipsko: 1813."},
+  {"q":"Kam byl Napoleon poslán po porážce 1814?","o":["do Egypta","na Svatou Helenu","na Korsiku","na ostrov Elba"],"a":3,"w":"Elba ve Středozemním moři, nedaleko Itálie."},
+  {"q":"Co udělal Napoleon na přelomu let 1814/1815?","o":["vyhrál bitvu u Lipska","utekl z Elby a vrátil se k moci","stal se králem Itálie","byl popraven"],"a":1,"w":"Návrat do Francie v březnu 1815."},
+  {"q":"Co znamená <b>Sto dní</b>?","o":["krátké období Napoleonovy vlády po návratu z Elby (1815)","délku bitvy u Lipska","dobu obléhání Moskvy","dobu vlády Robespierra"],"a":0,"w":"Zhruba od března do července 1815. Skončilo Waterloo."},
+  {"q":"V kterém roce byla bitva u Waterloo?","acc":["1815"],"w":"Waterloo: 18. 6. 1815."},
+  {"q":"Co se stalo po Waterloo?","o":["Napoleon se stal císařem znovu","Napoleon zvítězil nad Prusy","Napoleon byl poslán na Svatou Helenu","Napoleon se vrátil na Elbu"],"a":2,"w":"Britové ho poslali na ostrov Svatá Helena v Atlantiku."},
+  {"q":"Kde Napoleon zemřel?","o":["na ostrově Svatá Helena","na Korsice","na ostrově Elba","v Paříži"],"a":0,"w":"Zemřel 5. 5. 1821 na Svaté Heleně (jižní Atlantik)."},
+  {"q":"V kterém roce Napoleon zemřel?","acc":["1821"],"w":"5. 5. 1821."},
+  {"q":"Který ostrov byl místem <b>posledního</b> vyhnanství?","o":["Svatá Helena","Malta","Korsika","Elba"],"a":0,"w":"Elba = první vyhnanství (1814). Svatá Helena = poslední (1815–1821)."},
+  {"q":"Kdo vedl <b>Vídeňský kongres</b>?","o":["Robespierre","Napoleon","Nelson","Metternich"],"a":3,"w":"Rakouský ministr zahraničí Klemens Metternich."},
+  {"q":"Kdy se konal Vídeňský kongres? (první rok)","acc":["1814"],"w":"Vídeňský kongres 1814–1815."},
+  {"q":"Jaký byl cíl Vídeňského kongresu?","o":["uspořádat Evropu po Napoleonovi a zabezpečit mír","zrušit panovníky","korunovat Napoleona","vyhlásit válku Francii"],"a":0,"w":"Evropa po napoleonských válkách: mír a rovnováha sil."},
+  {"q":"Co se dělo s Francií po Vídeňském kongresu?","o":["dostala Rakousko","stala se republikou","zanikla","vrátila se do hranic z roku 1792, na trůn se vrátili Bourboni"],"a":3,"w":"Restaurace (obnova) Bourbonů a dalších vládnoucích rodů."},
+  {"q":"Co je to <b>restaurace</b> po Vídeňském kongresu?","o":["obnova dřívějších panovnických rodů","obnova hospod","nová revoluce","zavedení republiky"],"a":0,"w":"Na trůny se vrátily staré dynastie, např. Bourboni ve Francii."},
+  {"q":"Která událost je spojená s rokem 1806?","o":["tažení do Egypta","bitva u Waterloo","korunovace císařem","zánik Svaté říše římské"],"a":3,"w":"František II. složil 1806 císařskou korunu. Už 1804 vzniklo Rakouské císařství."},
+  {"q":"Co vzniklo v roce 1804?","o":["Rakouské císařství","Rýnský spolek","Svatá říše římská","Svatá aliance"],"a":0,"w":"Rakouské císařství vzniklo 1804, Svatá říše římská zanikla 1806."},
+  {"q":"Která země <b>nebyla</b> ve Svaté alianci (1815)?","o":["Velká Británie","Prusko","Rusko","Rakousko"],"a":0,"w":"Svatá aliance: Rusko, Rakousko, Prusko."},
+  {"q":"Kdo byl <b>Robespierre</b>?","o":["francouzský král","vůdce jakobínů, právník z Arrasu","ruský car","britský admirál"],"a":1,"w":"Maximilien Robespierre: právník, poslanec 3. stavu, jakobín, Výbor pro veřejné blaho."},
+  {"q":"V kterém roce byl Robespierre popraven?","acc":["1794"],"w":"28. 7. 1794. Po popravě se poměry uklidnily."},
+  {"q":"Co byl <b>jakobínský teror</b>?","o":["vítězné tažení do Egypta","období násilí proti odpůrcům revoluce","bitva u Slavkova","příměří s Anglií"],"a":1,"w":"Odpůrci revoluce a podezřelí šli na gilotinu. Vedl ho Robespierre."},
+  {"q":"Jaký byl Robespierre původním povoláním?","o":["obchodník","právník","voják","kněz"],"a":1,"w":"Právník z Arrasu, poslanec třetího stavu."},
+  {"q":"Kterému stavu se říká <b>třetí stav</b> a jehož poslancem byl Robespierre?","o":["šlechtě","měšťanům a lidem bez privilegií","králi","duchovenstvu"],"a":1,"w":"Třetí stav: měšťané, rolníci, lidé bez privilegií."},
+  {"q":"Co se stalo <b>dřív</b>?","o":["Slavkov (1805)","Rusko (1812)","Waterloo (1815)","Lipsko (1813)"],"a":0,"w":"Pořadí: Trafalgar a Slavkov 1805 → Jena 1806 → Wagram 1809 → Rusko 1812 → Lipsko 1813 → Elba 1814 → Waterloo 1815."},
+  {"q":"Která bitva byla <b>poslední</b>?","o":["Wagram","Slavkov","Waterloo","Lipsko"],"a":2,"w":"Waterloo 1815, pak Svatá Helena."},
+  {"q":"Spoj bitvu a rok: <b>Lipsko</b>.","o":["1813","1809","1805","1815"],"a":0,"w":"Bitva národů 1813."},
+  {"q":"Spoj bitvu a rok: <b>Wagram</b>.","o":["1815","1806","1809","1812"],"a":2,"w":"Wagram 1809 (Rakousko)."},
+  {"q":"Který z těchto Napoleonových soupeřů vyhrál <b>Trafalgar</b>?","o":["Robespierre","admirál Nelson","Metternich","Wellington"],"a":1,"w":"Horatio Nelson, padl u Trafalgaru."}];
+
+var ROUND = 6;
+
+/* ===== ukládání ===== */
+var KEY="napol1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var S=load();
+if(!S.known){S.known={};}
+if(typeof S.fcId!=='number'){S.fcId=0;}
+if(!S.tab){S.tab='uc';}
+if(!S.quiz){S.quiz=null;}
+if(S.only===undefined){S.only=false;}
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0;var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function qText(q){return q.q||q.s;}
+
+/* ===== taby ===== */
+var TABS=["uc","fc","qz"];
+function showTab(t){
+  if(TABS.indexOf(t)<0){t="uc";}
+  TABS.forEach(function(x){document.getElementById(x).classList.toggle('on',x===t);});
+  [].forEach.call(document.querySelectorAll('#tabs button'),function(b){
+    b.classList.toggle('on',b.dataset.t===t);
+  });
+  S.tab=t; save(); window.scrollTo(0,0);
+}
+[].forEach.call(document.querySelectorAll('#tabs button'),function(b){
+  b.onclick=function(){showTab(b.dataset.t);};
+});
+
+function countKnown(){var n=0;for(var k in S.known){if(S.known[k]){n++;}}return n;}
+function badges(){
+  document.getElementById('bd-fc').textContent=countKnown()?countKnown()+'/'+FLASH.length:'';
+  var z=S.quiz;
+  document.getElementById('bd-qz').textContent=z?Math.min(z.i,z.order.length)+'/'+z.order.length:'';
+}
+
+/* ===== kartičky ===== */
+var deck=[], flip=false;
+function buildDeck(keep){
+  deck=[];
+  for(var i=0;i<FLASH.length;i++){ if(!S.only || !S.known[i]){deck.push(i);} }
+  if(keep===undefined || deck.indexOf(keep)<0){ S.fcId=deck.length?deck[0]:0; }
+  save();
+}
+function fcPos(){var p=deck.indexOf(S.fcId);return p<0?0:p;}
+function drawFC(){
+  var el=document.getElementById('fccard');
+  document.getElementById('fcknown').textContent='Umím '+countKnown()+' z '+FLASH.length;
+  if(!deck.length){
+    el.className='fc back';
+    el.innerHTML='Všechno označené jako „umím“. 🎉<small>Dej „Zobrazit všechny“, nebo jdi na kvíz.</small>';
+    document.getElementById('fcpos').textContent='';
+    badges(); return;
+  }
+  var pair=FLASH[S.fcId];
+  el.className='fc'+(flip?' back':'');
+  el.innerHTML='<div>'+(flip?pair[1]:pair[0])+'<small>'+(flip?'klikni pro otázku':'klikni pro odpověď')+'</small></div>';
+  document.getElementById('fcpos').textContent='Kartička '+(fcPos()+1)+' z '+deck.length+(S.known[S.fcId]?' · ✓ umím':'');
+  badges();
+}
+function fcMove(step){
+  if(!deck.length){return drawFC();}
+  var p=fcPos()+step;
+  if(p<0){p=deck.length-1;}
+  if(p>=deck.length){p=0;}
+  S.fcId=deck[p]; flip=false; save(); drawFC();
+}
+document.getElementById('fccard').onclick=function(){flip=!flip;drawFC();};
+document.getElementById('fccard').onkeydown=function(e){
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();flip=!flip;drawFC();}
+};
+document.getElementById('fcnext').onclick=function(){fcMove(1);};
+document.getElementById('fcprev').onclick=function(){fcMove(-1);};
+document.getElementById('fcyes').onclick=function(){
+  if(!deck.length){return;}
+  S.known[S.fcId]=true; save();
+  if(S.only){buildDeck(undefined);flip=false;drawFC();} else {fcMove(1);}
+};
+document.getElementById('fcno').onclick=function(){
+  if(!deck.length){return;}
+  S.known[S.fcId]=false; save(); fcMove(1);
+};
+document.getElementById('fconly').onclick=function(){
+  S.only=!S.only;
+  this.textContent=S.only?'Zobrazit všechny':'Jen co neumím';
+  buildDeck(S.fcId); flip=false; drawFC();
+};
+document.getElementById('fcreset').onclick=function(){
+  S.known={}; save(); buildDeck(S.fcId); drawFC();
+};
+
+/* ===== kvíz ===== */
+var box=document.getElementById('qbox'), pbar=document.getElementById('pbar'), dots=document.getElementById('dots');
+var answered=false;
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function parseNum(v){
+  v=String(v).replace(/ /g,' ').trim().replace(/,/g,'.');
+  var m=v.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if(m){return (+m[1])+(+m[2])/(+m[3]);}
+  v=v.replace(/\s+/g,'');
+  m=v.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if(m){return (+m[1])/(+m[2]);}
+  return /^-?\d+(\.\d+)?$/.test(v)?parseFloat(v):NaN;
+}
+function ansText(q){
+  if(q.o){return q.o[q.a];}
+  if(q.acc){return q.disp||q.acc[0];}
+  return q.disp||(String(q.num).replace('.',',')+(q.u?' '+q.u:''));
+}
+function newQuiz(ids){
+  S.quiz={order:shuffle(ids?ids.slice():Q.map(function(_,i){return i;})),i:0,score:0,wrong:[],res:[]};
+  save(); render();
+}
+function drawDots(){
+  var z=S.quiz, h='';
+  if(!z){dots.innerHTML='';return;}
+  for(var k=0;k<z.order.length;k++){
+    var c=z.res[k]===1?'d-ok':z.res[k]===0?'d-bad':(k===z.i?'d-now':'');
+    h+='<span class="'+c+'"></span>';
+  }
+  dots.innerHTML=h;
+  pbar.style.width=(z.i/z.order.length*100)+'%';
+}
+function render(){
+  var z=S.quiz;
+  if(!z){return newQuiz();}
+  drawDots(); badges();
+  if(z.i>=z.order.length){return finish();}
+  var q=Q[z.order[z.i]];
+  var kolo=Math.floor(z.i/ROUND)+1, kol=Math.ceil(z.order.length/ROUND);
+  var h='<div class="qn">Otázka '+(z.i+1)+'/'+z.order.length+' · kolo '+kolo+'/'+kol+' · správně '+z.score+'</div>';
+  h+='<div class="qt'+(q.sent?' sent':'')+'">'+q.q+'</div>';
+  if(q.o){
+    q.o.forEach(function(t,i){h+='<button class="opt" data-i="'+i+'">'+t+'</button>';});
+  } else {
+    h+='<div class="numrow"><input type="text" class="ans" id="ans" '+(q.num!==undefined?'inputmode="decimal" placeholder="číslo"':'placeholder="napiš odpověď"')+' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+(q.u?'<span class="unit">'+q.u+'</span>':'')+'</div>'
+      +'<div class="row"><button class="btn" id="chk">Zkontrolovat</button><button class="btn ghost" id="dk">Nevím</button></div>';
+  }
+  h+='<div id="fb"></div><div class="row"><button class="btn" id="go" hidden>Další ▸</button></div>';
+  box.innerHTML=h;
+  answered=false;
+  [].forEach.call(box.querySelectorAll('.opt'),function(b){
+    b.onclick=function(){ if(!answered){check(+b.dataset.i);} };
+  });
+  var inp=document.getElementById('ans');
+  if(inp){
+    document.getElementById('chk').onclick=function(){ if(!answered){checkTyped(false);} };
+    document.getElementById('dk').onclick=function(){ if(!answered){checkTyped(true);} };
+    inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); if(!answered){checkTyped(false);} else {next();} } };
+  }
+  document.getElementById('go').onclick=next;
+}
+function verdict(ok,q){
+  var z=S.quiz;
+  answered=true;
+  z.res[z.i]=ok?1:0;
+  if(ok){z.score++;}else{z.wrong.push(z.order[z.i]);}
+  save(); drawDots(); badges();
+  var fb=document.getElementById('fb');
+  fb.className='fb '+(ok?'ok':'bad');
+  fb.innerHTML='<b>'+(ok?'✅ Správně — ':'❌ Špatně — správně je ')+ansText(q)+'</b>'+q.w;
+  var go=document.getElementById('go');
+  go.hidden=false; go.focus();
+}
+function check(sel){
+  var z=S.quiz, q=Q[z.order[z.i]], ok=sel===q.a;
+  [].forEach.call(box.querySelectorAll('.opt'),function(b){
+    var i=+b.dataset.i;
+    if(i===q.a){b.classList.add('ok');}
+    else if(i===sel){b.classList.add('bad');}
+  });
+  verdict(ok,q);
+}
+function checkTyped(giveUp){
+  var z=S.quiz, q=Q[z.order[z.i]], inp=document.getElementById('ans'), raw=inp.value, ok=false;
+  if(!giveUp && raw.trim()===''){inp.focus();return;}
+  if(!giveUp){
+    if(q.num!==undefined){
+      var g=parseNum(raw), tol=q.tol!==undefined?q.tol:Math.abs(q.num)*0.005+1e-9;
+      ok=!isNaN(g)&&Math.abs(g-q.num)<=tol;
+    } else if(q.cs){
+      ok=q.acc.some(function(a){return raw.trim()===a;});
+    } else {
+      var v=norm(raw);
+      ok=v!==''&&q.acc.some(function(a){return norm(a)===v;});
+    }
+  }
+  inp.disabled=true;
+  document.getElementById('chk').disabled=true; document.getElementById('dk').disabled=true;
+  inp.classList.add(ok?'ok':'bad');
+  verdict(ok,q);
+}
+function next(){
+  var z=S.quiz;
+  z.i++; save();
+  if(z.i<z.order.length && z.i%ROUND===0){return breakScreen();}
+  render();
+}
+function breakScreen(){
+  var z=S.quiz;
+  drawDots();
+  var kolo=z.i/ROUND, kol=Math.ceil(z.order.length/ROUND), okv=0;
+  for(var i=z.i-ROUND;i<z.i;i++){if(z.res[i]===1){okv++;}}
+  box.innerHTML='<div class="qn">Pauza</div><h2 style="margin:0 0 4px">Kolo '+kolo+' z '+kol+' hotové</h2>'
+    +'<div class="score">'+okv+' / '+ROUND+'</div>'
+    +'<p>Zbývá '+(z.order.length-z.i)+' otázek. Můžeš pokračovat, nebo skončit — je to uložené.</p>'
+    +'<div class="row"><button class="btn" id="cont">Další kolo ▸</button>'
+    +'<button class="btn ghost" id="stop">Dost pro teď</button></div>';
+  document.getElementById('cont').onclick=render;
+  document.getElementById('stop').onclick=function(){
+    box.innerHTML='<div class="qn">Uloženo</div><h2 style="margin:0 0 4px">Máš to uložené</h2>'
+      +'<p>Až se vrátíš, naskočíš na otázku '+(z.i+1)+'.</p>'
+      +'<div class="row"><button class="btn" id="back">Pokračovat teď</button></div>';
+    document.getElementById('back').onclick=render;
+  };
+}
+function finish(){
+  var z=S.quiz;
+  pbar.style.width='100%';
+  var pct=Math.round(z.score/z.order.length*100);
+  var msg=pct===100?"Všechno správně. Jsi připravený.":pct>=80?"Dobré. Projeď si chyby dole.":pct>=50?"Půlka sedí. Vrať se na osm pojmů a časovou osu, pak „Jen chyby“.":"Projeď osm pojmů a časovou osu, pak kvíz znovu.";
+  var h='<div class="qn">Hotovo</div><div class="score">'+z.score+' / '+z.order.length+' ('+pct+' %)</div><p>'+msg+'</p>';
+  if(z.wrong.length){
+    h+='<h3>Co ti nešlo:</h3><ul class="wrongs">';
+    z.wrong.forEach(function(id){
+      var q=Q[id];
+      h+='<li><span class="qt" style="display:block;margin:0 0 4px">'+q.q+'</span>→ <b>'+ansText(q)+'</b><br><span class="tag">'+q.w+'</span></li>';
+    });
+    h+='</ul>';
+  }
+  h+='<div class="row"><button class="btn" id="again">🔁 Celý kvíz znovu</button>';
+  if(z.wrong.length){h+='<button class="btn ghost" id="onlybad">Jen chyby ('+z.wrong.length+')</button>';}
+  h+='</div>';
+  box.innerHTML=h;
+  var bad=z.wrong.slice();
+  document.getElementById('again').onclick=function(){newQuiz();};
+  var ob=document.getElementById('onlybad');
+  if(ob){ob.onclick=function(){newQuiz(bad);};}
+  if(window.__tipbar){window.__tipbar.afterQuiz();}
+}
+document.getElementById('qreset').onclick=function(){newQuiz();};
+
+var mini=document.getElementById('mini');
+if(S.mini){mini.open=true;}
+mini.addEventListener('toggle',function(){S.mini=mini.open;save();});
+
+/* ===== start ===== */
+buildDeck(S.fcId);
+if(S.only){document.getElementById('fconly').textContent='Zobrazit všechny';}
+drawFC();
+render();
+badges();
+showTab(S.tab);
+
+/* ===== lišta s dobrovolným příspěvkem =====
+   Ukáže se JEDNOU po 45 s a pak už nikdy — volba se ukládá.
+   Jediná výjimka: po dokončení kvízu.
+   Během kvízu nevyskočí vůbec, aby nerušila. */
+(function(){
+  var bar=document.getElementById('tipbar');
+  if(!bar){return;}
+  var FIRST=45000, t=null, opened=false;
+
+  function quizOpen(){
+    var s=document.getElementById("qz");
+    return !!(s && s.classList.contains("on"));
+  }
+
+  function seen(){ try{ return !!S.tipSeen; }catch(e){ return false; } }
+  function markSeen(){ try{ S.tipSeen=true; save(); }catch(e){} }
+
+  function place(){
+    var nav=document.querySelector("nav"), o=0;
+    if(nav && getComputedStyle(nav).position==="fixed"){ o=Math.round(nav.getBoundingClientRect().height); }
+    bar.style.bottom = o ? o+"px" : "";
+  }
+  function show(){ if(opened){return;} resetLook(); place(); bar.hidden=false; }
+  function hide(){ bar.hidden=true; if(t){clearTimeout(t); t=null;} }
+
+  document.getElementById('tipbar-yes').onclick=function(){
+    opened=true; markSeen(); hide();
+    var tip=document.querySelector('.tip');
+    if(tip){ tip.scrollIntoView({block:'center'}); }
+  };
+  var txtEl=bar.querySelector('.tipbar-txt');
+  var btnEl=bar.querySelector('.tipbar-btns');
+  var byeEl=bar.querySelector('.tipbar-bye');
+  var byeT=null;
+
+  function resetLook(){
+    if(byeT){ clearTimeout(byeT); byeT=null; }
+    bar.classList.remove('bye');
+    if(byeEl){ byeEl.hidden=true; }
+    if(txtEl){ txtEl.hidden=false; }
+    if(btnEl){ btnEl.hidden=false; }
+  }
+
+  document.getElementById('tipbar-no').onclick=function(){
+    markSeen();
+    if(!byeEl){ hide(); return; }
+    txtEl.hidden=true; btnEl.hidden=true; byeEl.hidden=false;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce){ hide(); resetLook(); return; }
+    bar.classList.add('bye');
+    byeT=setTimeout(function(){ hide(); resetLook(); }, 3100);
+  };
+
+  function firstTry(){
+    if(seen() || opened){ return; }
+    if(quizOpen()){ t=setTimeout(firstTry, 20000); return; }
+    show();
+  }
+  if(!seen()){ t=setTimeout(firstTry, FIRST); }
+
+  window.addEventListener("resize", function(){ if(!bar.hidden){ place(); } });
+
+  window.__tipbar={
+    show:show, hide:hide, first:FIRST, seen:seen, isOff:function(){return opened;},
+    afterQuiz:function(){ if(opened){return;} setTimeout(show, 600); }
+  };
+})();
+</script>
+</body>
+</html>

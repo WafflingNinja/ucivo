@@ -90,16 +90,18 @@ Soubory jsou roztříděny do složek podle předmětu: `dejepis/`, `cestina/`, 
 
 Co kde je (stručně; jeden materiál = tahák + kartičky + kvíz, pokud není psáno jinak):
 - `dejepis/`: `30leta-valka.html`, `absolutismus-osvicenstvi.html` (8 témat, časová osa, roky bez mezery `y:true`),
-  `baroko-tisk.html` (+ PDF, 1 list A4).
+  `baroko-tisk.html` (+ PDF, 1 list A4), `napoleon.html` (8 pojmů o životě, časová osa, bitvy, Vídeňský kongres, Robespierre; kvíz i na psaní),
+  `prumyslova-revoluce.html` (Watt, Stephenson, Fulton, Morse).
 - `cestina/`: `cestina.html` (10 okruhů), `prisudek.html` (postup na 3 kroky, past `budu psát` = jednoduchý),
   `cestina-chyby.html` a `cestina-proverka-chyby.html` (výběr tématu `<select id="cat">`, otázky `c` + volitelně `t`),
   `cestina-chyby-tisk.html` (3 listy A4) a `cestina-skladba-tisk.html` (3 listy A4) včetně PDF,
   `literarni-zanry.html` (4 režimy), `funkcni-styly.html`, `lakomec.html` (čtenářský deník, kvíz 29 otázek),
   `dopis-lakomec.html` (anonymní, jak napsat dopis; pravidla ověřena v IJP).
+  Nově: `vetne-cleny.html` (rozbor věty jednoduché, celé názvy členů) a `pomery-mezi-vetami.html` (6 poměrů, spojky, čárky; „nebo/či“ mezi větami = čárka, když se obsahy vylučují).
 - `fyzika/`: `fyzika.html` (**číselný kvíz**: tolerance, čárka i tečka, mezery v tisících — vzor pro každý počítací předmět),
   `fyzika-tisk.html` (+ PDF, 2 listy A4), `fyzika-vykon.html`, `kmity-rezonance.html`.
-- `matika/`: `procenta.html` (včetně těžších úloh na základ, kvíz bere i zlomky `3/4`), `zlomky.html` (typ `fr`).
-- `chemie/`: `chemie-uvod.html` (GHS v SVG), `chemie-nadobi.html` (19 kusů s kreslenými obrázky, kvíz na psaní, `norm()`),
+- `matika/`: `trojclenka.html` (přímá a nepřímá úměrnost, číselný kvíz, převody jednotek), `procenta.html` (včetně těžších úloh na základ, kvíz bere i zlomky `3/4`), `zlomky.html` (typ `fr`).
+- `chemie/`: `chemie-prvky.html` (36 prvků: značka ↔ název, kvíz na psaní, velikost písmen u značek se kontroluje), `chemie-uvod.html` (GHS v SVG, bez externích skriptů), `chemie-nadobi.html` (19 kusů s kreslenými obrázky, kvíz na psaní, `norm()`),
   `chemie-deleni-smesi.html` (vlastnosti látek, stejnorodé × různorodé směsi, 6 metod dělení, kreslené SVG obrázky aparatur a směsí (`DG`, číslované části, i v kartičkách a kvízu), výběr metody;
   42 kartiček, 74 otázek).
 - `zemepis/`: `mapa-evropy.html` (slepá mapa, 78 pojmů, SVG z Natural Earth, drag & drop; Neziderské jezero v datech chybí → jen bod),

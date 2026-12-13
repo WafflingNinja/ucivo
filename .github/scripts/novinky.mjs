@@ -71,7 +71,7 @@ const message = `Novinky na Učivu (${cz(today)})\n\n${block('Nové:', 'new')}${
 mkdirSync(outDir, { recursive: true });
 writeFileSync(`${outDir}/message.txt`, message + '\n');
 writeFileSync(`${outDir}/issue.md`, [
-  '@WafflingNinja Na webu jsou nové věci. Do skupiny je pošleš takhle:',
+  `@${process.env.GITHUB_REPOSITORY_OWNER || 'owner'} Na webu jsou nové věci. Do skupiny je pošleš takhle:`,
   '',
   '1. Klepni na odkaz níže. Otevře se WhatsApp s hotovým textem.',
   '2. Vyber skupinu.',

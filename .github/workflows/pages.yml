@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,6 +46,15 @@ jobs:
         with:
           path: _site
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # deploy-pages občas „nenajde artefakt“ hned po nahrání (3 neúspěšné běhy
+      # v prosinci, vždy stejná chyba). Druhý pokus po krátké pauze to řeší.
+      - name: Pauza před druhým pokusem
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
       - name: Uložit novinky do master
         if: steps.novinky.outputs.changed == 'true' && github.ref == 'refs/heads/master'
