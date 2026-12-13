@@ -1,5 +1,5 @@
 {
- "last": "e7a0bc2229f40475cbe09dc2dd4d53bd9b792532",
+ "last": "a940e9c93d55b19c42c9bba0f113ad786e15c61a",
  "days": [
   {
    "date": "2026-12-13",
@@ -171,6 +171,12 @@
      "title": "slepá mapa Evropy",
      "subject": "Zeměpis",
      "kind": "update"
+    },
+    {
+     "path": "dejepis/francouzska-revoluce.html",
+     "title": "Velká francouzská revoluce (příčiny, začátek, Robespierre)",
+     "subject": "Dějepis",
+     "kind": "new"
     }
    ]
   },
