@@ -92,7 +92,9 @@ Co kde je (stručně; jeden materiál = tahák + kartičky + kvíz, pokud není 
 - `dejepis/`: `30leta-valka.html`, `absolutismus-osvicenstvi.html` (8 témat, časová osa, roky bez mezery `y:true`),
   `baroko-tisk.html` (+ PDF, 1 list A4), `napoleon.html` (8 pojmů o životě, časová osa, bitvy, Vídeňský kongres, Robespierre; kvíz i na psaní),
   `prumyslova-revoluce.html` (Watt, Stephenson, Fulton, Morse),
-  `francouzska-revoluce.html` (příčiny, začátek 1789, Bastila, teror, Robespierre, cesta k Napoleonovi; karta „Ověřeno“).
+  `test-revoluce-napoleon.html` (**hlavní materiál k testu**, jedna stránka podle čtyř otázek: 1 příčiny, 2 začátek, 3 Robespierre, 4 Napoleon (8 pojmů);
+  tahák po částech 1–4, kvíz s výběrem tématu `.chip`, otázky mají `t`). `napoleon.html` a `francouzska-revoluce.html` jsou starší dělené verze,
+  zůstávají kvůli odkazům, ale v lobby a v mapě nejsou. Tohle platí i pro nový materiál: když se test skládá z víc témat, dej je do jedné stránky.
 - `cestina/`: `cestina.html` (10 okruhů), `prisudek.html` (postup na 3 kroky, past `budu psát` = jednoduchý),
   `cestina-chyby.html` a `cestina-proverka-chyby.html` (výběr tématu `<select id="cat">`, otázky `c` + volitelně `t`),
   `cestina-chyby-tisk.html` (3 listy A4) a `cestina-skladba-tisk.html` (3 listy A4) včetně PDF,
