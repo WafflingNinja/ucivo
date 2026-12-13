@@ -91,7 +91,8 @@ Soubory jsou roztříděny do složek podle předmětu: `dejepis/`, `cestina/`, 
 Co kde je (stručně; jeden materiál = tahák + kartičky + kvíz, pokud není psáno jinak):
 - `dejepis/`: `30leta-valka.html`, `absolutismus-osvicenstvi.html` (8 témat, časová osa, roky bez mezery `y:true`),
   `baroko-tisk.html` (+ PDF, 1 list A4), `napoleon.html` (8 pojmů o životě, časová osa, bitvy, Vídeňský kongres, Robespierre; kvíz i na psaní),
-  `prumyslova-revoluce.html` (Watt, Stephenson, Fulton, Morse).
+  `prumyslova-revoluce.html` (Watt, Stephenson, Fulton, Morse),
+  `francouzska-revoluce.html` (příčiny, začátek 1789, Bastila, teror, Robespierre, cesta k Napoleonovi; karta „Ověřeno“).
 - `cestina/`: `cestina.html` (10 okruhů), `prisudek.html` (postup na 3 kroky, past `budu psát` = jednoduchý),
   `cestina-chyby.html` a `cestina-proverka-chyby.html` (výběr tématu `<select id="cat">`, otázky `c` + volitelně `t`),
   `cestina-chyby-tisk.html` (3 listy A4) a `cestina-skladba-tisk.html` (3 listy A4) včetně PDF,
