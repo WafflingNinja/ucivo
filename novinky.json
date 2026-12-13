@@ -1,6 +1,179 @@
 {
- "last": "f7db8d6855dbddd51b3be7da6e3060112bc1ff50",
+ "last": "e7a0bc2229f40475cbe09dc2dd4d53bd9b792532",
  "days": [
+  {
+   "date": "2026-12-13",
+   "items": [
+    {
+     "path": "anglictina/past-modals.html",
+     "title": "past modals",
+     "subject": "Angličtina",
+     "kind": "update"
+    },
+    {
+     "path": "cestina/cestina-chyby.html",
+     "title": "nejčastější chyby",
+     "subject": "Čeština",
+     "kind": "update"
+    },
+    {
+     "path": "cestina/cestina-proverka-chyby.html",
+     "title": "časté chyby: rozbor a pravopis",
+     "subject": "Čeština",
+     "kind": "update"
+    },
+    {
+     "path": "cestina/funkcni-styly.html",
+     "title": "funkční styly, administrativní a řečnický",
+     "subject": "Čeština",
+     "kind": "update"
+    },
+    {
+     "path": "cestina/lakomec.html",
+     "title": "Lakomec — Molière",
+     "subject": "Čeština",
+     "kind": "update"
+    },
+    {
+     "path": "cestina/literarni-zanry.html",
+     "title": "literární žánry",
+     "subject": "Čeština",
+     "kind": "update"
+    },
+    {
+     "path": "cestina/pomery-mezi-vetami.html",
+     "title": "poměry mezi větami hlavními",
+     "subject": "Čeština",
+     "kind": "new"
+    },
+    {
+     "path": "cestina/prisudek.html",
+     "title": "druhy přísudku",
+     "subject": "Čeština",
+     "kind": "update"
+    },
+    {
+     "path": "cestina/rozbor-souveti.html",
+     "title": "rozbor souvětí",
+     "subject": "Čeština",
+     "kind": "update"
+    },
+    {
+     "path": "cestina/vetne-cleny.html",
+     "title": "větné členy (rozbor věty jednoduché)",
+     "subject": "Čeština",
+     "kind": "new"
+    },
+    {
+     "path": "chemie/chemie-deleni-smesi.html",
+     "title": "dělení směsí, filtrace, chromatografie",
+     "subject": "Chemie",
+     "kind": "update"
+    },
+    {
+     "path": "chemie/chemie-nadobi.html",
+     "title": "nádobí a směsi",
+     "subject": "Chemie",
+     "kind": "update"
+    },
+    {
+     "path": "chemie/chemie-prvky.html",
+     "title": "značky a názvy prvků",
+     "subject": "Chemie",
+     "kind": "new"
+    },
+    {
+     "path": "chemie/chemie-uvod.html",
+     "title": "CHEMIE · úvod — tahák, kartičky, kvíz",
+     "subject": "Chemie",
+     "kind": "update"
+    },
+    {
+     "path": "dejepis/30leta-valka.html",
+     "title": "Třicetiletá válka — učení a kvíz",
+     "subject": "Dějepis",
+     "kind": "update"
+    },
+    {
+     "path": "dejepis/napoleon.html",
+     "title": "Napoleon (život, bitvy, Vídeňský kongres)",
+     "subject": "Dějepis",
+     "kind": "new"
+    },
+    {
+     "path": "dejepis/prumyslova-revoluce.html",
+     "title": "průmyslová revoluce (Watt, Stephenson, Fulton, Morse)",
+     "subject": "Dějepis",
+     "kind": "new"
+    },
+    {
+     "path": "fyzika/fyzika-vykon.html",
+     "title": "výkon a práce (slovní úlohy)",
+     "subject": "Fyzika",
+     "kind": "update"
+    },
+    {
+     "path": "fyzika/fyzika.html",
+     "title": "práce",
+     "subject": "Fyzika",
+     "kind": "update"
+    },
+    {
+     "path": "fyzika/kmity-rezonance.html",
+     "title": "kmity, vlny, zvuk, rezonance",
+     "subject": "Fyzika",
+     "kind": "update"
+    },
+    {
+     "path": "matika/geometrie.html",
+     "title": "obvod, obsah, objem",
+     "subject": "Matika",
+     "kind": "update"
+    },
+    {
+     "path": "matika/procenta.html",
+     "title": "procenta",
+     "subject": "Matika",
+     "kind": "update"
+    },
+    {
+     "path": "matika/trojclenka.html",
+     "title": "přímá a nepřímá úměrnost (trojčlenka)",
+     "subject": "Matika",
+     "kind": "new"
+    },
+    {
+     "path": "matika/zlomky.html",
+     "title": "zlomky",
+     "subject": "Matika",
+     "kind": "update"
+    },
+    {
+     "path": "prirodopis/genetika-uvod.html",
+     "title": "úvod do genetiky",
+     "subject": "Přírodopis",
+     "kind": "update"
+    },
+    {
+     "path": "spanelstina/spanelstina-jidlo.html",
+     "title": "comidas y bebidas + GUSTAR",
+     "subject": "Španělština",
+     "kind": "update"
+    },
+    {
+     "path": "zemepis/evropa-priroda.html",
+     "title": "přírodní podmínky Evropy",
+     "subject": "Zeměpis",
+     "kind": "update"
+    },
+    {
+     "path": "zemepis/mapa-evropy.html",
+     "title": "slepá mapa Evropy",
+     "subject": "Zeměpis",
+     "kind": "update"
+    }
+   ]
+  },
   {
    "date": "2026-12-08",
    "items": [
